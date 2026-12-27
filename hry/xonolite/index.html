@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Xonolite | Rust WASM 3D Arena FPS</title>
+    <script src="../../js/argan-ui-fx.js?v=20261126dev12"></script>
+    <script src="../../js/argan-score-auth.js?v=20261126dev12"></script>
+    <script src="./xonolite-gfx.js?v=20261227xn2"></script>
+    <script src="../../js/argan-rust-runtime.js?v=20261126dev12"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000000;
+            color: #eef4ff;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+        #xonolite-canvas {
+            width: 100vw;
+            height: 100dvh;
+            display: block;
+            background: #000;
+            touch-action: none;
+        }
+        .hud-bar {
+            position: fixed;
+            top: max(8px, env(safe-area-inset-top));
+            left: max(8px, env(safe-area-inset-left));
+            right: 92px;
+            z-index: 30;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            background: rgba(8, 12, 22, 0.72);
+            border: 1px solid rgba(255, 138, 43, 0.35);
+            backdrop-filter: blur(10px);
+            transition: opacity 0.2s ease;
+        }
+        body.pointer-locked .hud-bar {
+            opacity: 0.14;
+            pointer-events: none;
+        }
+        .hud-menu-toggle {
+            display: none;
+        }
+        .hud-drawer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .rust-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #ffedd5;
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.85), rgba(217, 119, 6, 0.75));
+            border: 1px solid rgba(251, 146, 60, 0.7);
+        }
+        .hud-stat {
+            font-size: 11.5px;
+            color: #93c5fd;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            padding: 0 4px;
+        }
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .hud-btn:hover, .hud-btn.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: #00f0ff;
+            color: #00f0ff;
+        }
+        .hud-btn.score-btn {
+            background: rgba(34, 197, 94, 0.22);
+            border-color: rgba(74, 222, 128, 0.6);
+            color: #bbf7d0;
+        }
+        @media (max-width: 900px) {
+            .hud-bar {
+                right: 78px;
+                padding: 5px 8px;
+                gap: 5px;
+            }
+            .hud-menu-toggle {
+                display: inline-flex;
+                align-items: center;
+            }
+            .hud-drawer {
+                display: none;
+                width: 100%;
+                padding-top: 4px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .hud-bar.drawer-open .hud-drawer {
+                display: flex;
+            }
+        }
+
+        /* Start / Pause Overlay */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(6, 12, 24, 0.55), rgba(0, 0, 0, 0.84));
+            backdrop-filter: blur(4px);
+            padding: 14px;
+        }
+        #overlay.hidden { display: none; }
+        .card {
+            max-width: 640px;
+            width: 100%;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: rgba(10, 14, 24, 0.92);
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        }
+        .card h1 { font-size: clamp(20px, 4vw, 28px); letter-spacing: 1px; margin-bottom: 6px; color: #fff; }
+        .card p.sub { color: #94a3b8; font-size: 13px; margin-bottom: 14px; }
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 7px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .ctrl-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 6px 9px;
+        }
+        .ctrl-item b { color: #fb923c; }
+        .play-cta {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            color: #0b0f19;
+            background: linear-gradient(135deg, #fb923c, #facc15);
+            box-shadow: 0 0 24px rgba(251, 146, 60, 0.4);
+        }
+        .play-cta:hover { filter: brightness(1.08); }
+        #status-line { margin-top: 10px; font-size: 12px; color: #38bdf8; text-align: center; }
+        #status-line.err { color: #f87171; }
+
+        /* Mobile Dual-Thumb Multi-Touch Controls */
+        #touch-controls {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+        }
+        body.touch-mode #touch-controls.active {
+            display: block;
+        }
+        #touch-look-zone {
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #touch-stick-zone {
+            position: fixed;
+            left: max(16px, env(safe-area-inset-left));
+            bottom: max(18px, env(safe-area-inset-bottom));
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.42);
+            border: 2px solid rgba(0, 240, 255, 0.42);
+            backdrop-filter: blur(4px);
+            z-index: 20;
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #touch-stick-knob {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7);
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+            transform: translate3d(0, 0, 0);
+            pointer-events: none;
+        }
+        .touch-actions {
+            position: fixed;
+            right: max(14px, env(safe-area-inset-right));
+            bottom: max(16px, env(safe-area-inset-bottom));
+            z-index: 20;
+            pointer-events: none;
+            display: grid;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: 44px 56px 56px;
+            gap: 8px;
+            align-items: center;
+            justify-items: center;
+        }
+        .t-btn {
+            pointer-events: auto;
+            touch-action: none;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            background: rgba(12, 18, 32, 0.58);
+            color: #f8fafc;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+        .t-btn.pressed {
+            transform: scale(0.93);
+            border-color: #00f0ff;
+            background: rgba(0, 240, 255, 0.32);
+        }
+        .t-btn.fire {
+            width: 68px;
+            height: 68px;
+            grid-column: 3;
+            grid-row: 2 / span 2;
+            align-self: end;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.78), rgba(194, 65, 12, 0.68));
+            border-color: rgba(251, 146, 60, 0.9);
+            font-size: 12px;
+        }
+        .t-btn.alt {
+            grid-column: 2;
+            grid-row: 2;
+            border-color: rgba(56, 189, 248, 0.6);
+        }
+        .t-btn.jump {
+            grid-column: 2;
+            grid-row: 3;
+            border-color: rgba(74, 222, 128, 0.6);
+        }
+        .t-btn.hook {
+            grid-column: 1;
+            grid-row: 2;
+            border-color: rgba(168, 85, 247, 0.65);
+        }
+        .t-btn.jet {
+            grid-column: 1;
+            grid-row: 3;
+            border-color: rgba(250, 204, 21, 0.65);
+        }
+        .t-btn.wpn-prev {
+            grid-column: 1;
+            grid-row: 1;
+            width: 48px;
+            height: 36px;
+            border-radius: 10px;
+        }
+        .t-btn.wpn-next {
+            grid-column: 2;
+            grid-row: 1;
+            width: 48px;
+            height: 36px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="xonolite-canvas"></canvas>
+
+    <div class="hud-bar" id="hud-bar">
+        <span class="rust-pill">🦀 RUST · WASM</span>
+        <span class="hud-stat" id="hud-stats">FPS -- | Fragy 0</span>
+        <button class="hud-btn" id="touch-toggle-btn" onclick="toggleTouchMode()">📱 Dotyk</button>
+        <button class="hud-btn" onclick="playNow()">🎯 Hrát</button>
+        <button class="hud-btn hud-menu-toggle" onclick="toggleHudDrawer()">☰ Menu</button>
+        <div class="hud-drawer" id="hud-drawer">
+            <button class="hud-btn active" id="map-0" onclick="switchMap(0)">1: Xon-Dance</button>
+            <button class="hud-btn" id="map-1" onclick="switchMap(1)">2: Glowplant</button>
+            <button class="hud-btn" id="map-2" onclick="switchMap(2)">3: Space</button>
+            <button class="hud-btn" onclick="cycleMode()">Mód (F4)</button>
+            <button class="hud-btn" onclick="restartMatch()">Restart (R)</button>
+            <button class="hud-btn" onclick="giveAllWeapons()">🔫 Všech 12 zbraní</button>
+            <button class="hud-btn" id="audio-btn" onclick="toggleAudio()">🔊 Audio</button>
+            <button class="hud-btn score-btn" onclick="submitFrags()">💾 Uložit fragy</button>
+            <span class="hud-btn" id="gfx-gpu-pill" style="cursor:help;font-family:ui-monospace,monospace;" title="Detekce GPU...">GPU</span>
+            <button class="hud-btn" id="gfx-rt-btn" type="button" title="WebGL2 RT-Hybrid odrazy podlahy arény + contact AO">RT: AUTO</button>
+            <button class="hud-btn" id="gfx-lut-btn" type="button" title="Color grading preset">LUT: ARENA</button>
+        </div>
+    </div>
+
+    <div id="touch-controls">
+        <div id="touch-look-zone"></div>
+        <div id="touch-stick-zone">
+            <div id="touch-stick-knob"></div>
+        </div>
+        <div class="touch-actions">
+            <button class="t-btn wpn-prev" id="tb-wpn-prev" type="button">◀ Zbr</button>
+            <button class="t-btn wpn-next" id="tb-wpn-next" type="button">Zbr ▶</button>
+            <button class="t-btn hook" id="tb-hook" type="button">🪝<br>HOOK</button>
+            <button class="t-btn alt" id="tb-alt" type="button">⚡<br>ALT</button>
+            <button class="t-btn fire" id="tb-fire" type="button">🔥<br>PALBA</button>
+            <button class="t-btn jet" id="tb-jet" type="button">🚀<br>JET</button>
+            <button class="t-btn jump" id="tb-jump" type="button">⬆️<br>SKOK</button>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div class="card">
+            <h1>🦀 XONOLITE <span style="font-size:13px;color:#fb923c;font-weight:700;">RUST + WASM</span></h1>
+            <p class="sub">Client-side 3D arénová FPS zkompilovaná z Rustu do WebAssembly + WebGL2 + Web Audio (PC i mobil).</p>
+            <div class="controls-grid">
+                <div class="ctrl-item"><b>PC: WASD / Šipky</b> — Pohyb</div>
+                <div class="ctrl-item"><b>PC: LMB / RMB</b> — Střelba / Alt</div>
+                <div class="ctrl-item"><b>PC: 1–0, -, =</b> — 12 zbraní</div>
+                <div class="ctrl-item"><b>PC: Space / E / Shift</b> — Skok / Hook / Jet</div>
+                <div class="ctrl-item"><b>Mobil: Levý joystick</b> — Pohyb</div>
+                <div class="ctrl-item"><b>Mobil: Tažení prstem</b> — Rozhlížení</div>
+                <div class="ctrl-item"><b>Mobil: 🔥 Palba</b> — Střelba + míření tahem</div>
+                <div class="ctrl-item"><b>Mobil: ◀ / ▶ Zbr</b> — Přepínání zbraní</div>
+            </div>
+            <button class="play-cta" id="play-btn" onclick="playNow()">▶ SPUSTIT XONOLITE</button>
+            <div id="status-line">Načítám xonolite.wasm...</div>
+        </div>
+    </div>
+
+    <script>
+        let rt = null;
+        let touchModeEnabled = false;
+
+        function setStatus(msg, isErr) {
+            const el = document.getElementById('status-line');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = isErr ? 'err' : '';
+        }
+
+        function updateMapButtons(idx) {
+            for (let i = 0; i < 3; i++) {
+                const b = document.getElementById(`map-${i}`);
+                if (b) b.classList.toggle('active', i === idx);
+            }
+        }
+
+        function toggleHudDrawer() {
+            const bar = document.getElementById('hud-bar');
+            if (bar) bar.classList.toggle('drawer-open');
+        }
+
+        function toggleTouchMode(forceVal) {
+            touchModeEnabled = typeof forceVal === 'boolean' ? forceVal : !touchModeEnabled;
+            document.body.classList.toggle('touch-mode', touchModeEnabled);
+            const btn = document.getElementById('touch-toggle-btn');
+            if (btn) btn.classList.toggle('active', touchModeEnabled);
+            const tc = document.getElementById('touch-controls');
+            const ov = document.getElementById('overlay');
+            if (tc) tc.classList.toggle('active', touchModeEnabled && (!ov || ov.classList.contains('hidden')));
+            if (rt && typeof rt.setMobileMode === 'function') {
+                rt.setMobileMode(touchModeEnabled);
+            }
+        }
+
+        function playNow() {
+            if (!rt) return;
+            const ov = document.getElementById('overlay');
+            if (ov) ov.classList.add('hidden');
+            const bar = document.getElementById('hud-bar');
+            if (bar) bar.classList.remove('drawer-open');
+            const tc = document.getElementById('touch-controls');
+            if (tc) tc.classList.toggle('active', touchModeEnabled);
+            rt.requestPointerLock();
+            if (touchModeEnabled && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                try {
+                    const p = document.documentElement.requestFullscreen();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch (_) {}
+            }
+        }
+
+        function switchMap(idx) {
+            if (!rt || !rt.exports.wasm_switch_map) return;
+            rt.exports.wasm_switch_map(idx);
+            updateMapButtons(idx);
+        }
+
+        function cycleMode() {
+            if (rt && rt.exports.wasm_cycle_mode) rt.exports.wasm_cycle_mode();
+        }
+
+        function restartMatch() {
+            if (rt && rt.exports.wasm_restart) rt.exports.wasm_restart();
+        }
+
+        function giveAllWeapons() {
+            if (rt && rt.exports.wasm_give_all_weapons) rt.exports.wasm_give_all_weapons();
+        }
+
+        function toggleAudio() {
+            if (!rt || !rt.exports.wasm_toggle_music) return;
+            rt.unlockAudio();
+            const on = rt.exports.wasm_toggle_music() !== 0;
+            const btn = document.getElementById('audio-btn');
+            if (btn) btn.textContent = on ? '🔊 Audio' : '🔇 Audio';
+        }
+
+        async function submitFrags() {
+            if (!rt) return;
+            const stats = rt.getStats();
+            const frags = Math.max(0, stats.frags | 0);
+            if (window.ArganScoreAuth && typeof window.ArganScoreAuth.submitScore === 'function') {
+                await window.ArganScoreAuth.submitScore('Xonolite', frags);
+                setStatus(`Skóre (${frags} fragů) odesláno pro hru Xonolite.`, false);
+            } else {
+                try {
+                    const user = JSON.parse(localStorage.getItem('argan_user') || 'null');
+                    const player = (user && user.username) ? user.username : 'Anon';
+                    const res = await fetch('/api/score', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ game: 'Xonolite', player, score: frags })
+                    });
+                    if (res.ok) setStatus(`Skóre (${frags} fragů) uloženo!`, false);
+                } catch (_) {}
+            }
+        }
+
+        function setupTouchControls() {
+            const stickZone = document.getElementById('touch-stick-zone');
+            const stickKnob = document.getElementById('touch-stick-knob');
+            const lookZone = document.getElementById('touch-look-zone');
+            if (!stickZone || !stickKnob || !lookZone) return;
+
+            let stickTouchId = null;
+            let stickCenter = { x: 0, y: 0, r: 46 };
+
+            function updateStick(clientX, clientY) {
+                const dx = clientX - stickCenter.x;
+                const dy = clientY - stickCenter.y;
+                const dist = Math.hypot(dx, dy);
+                const maxR = stickCenter.r;
+                const clamped = Math.min(dist, maxR);
+                const ang = Math.atan2(dy, dx);
+                const kx = Math.cos(ang) * clamped;
+                const ky = Math.sin(ang) * clamped;
+                stickKnob.style.transform = `translate3d(${kx}px, ${ky}px, 0)`;
+
+                let sx = kx / maxR;
+                let fy = -ky / maxR;
+                if (Math.hypot(sx, fy) < 0.14) {
+                    sx = 0;
+                    fy = 0;
+                }
+                if (rt) rt.setTouchMove(fy, sx);
+            }
+
+            stickZone.addEventListener('touchstart', (e) => {
+                if (stickTouchId !== null || !e.changedTouches.length) return;
+                e.preventDefault();
+                if (rt) rt.unlockAudio();
+                const t = e.changedTouches[0];
+                stickTouchId = t.identifier;
+                const rect = stickZone.getBoundingClientRect();
+                stickCenter = {
+                    x: rect.left + rect.width * 0.5,
+                    y: rect.top + rect.height * 0.5,
+                    r: rect.width * 0.36
+                };
+                updateStick(t.clientX, t.clientY);
+            }, { passive: false });
+
+            stickZone.addEventListener('touchmove', (e) => {
+                if (stickTouchId === null) return;
+                for (const t of e.changedTouches) {
+                    if (t.identifier === stickTouchId) {
+                        e.preventDefault();
+                        updateStick(t.clientX, t.clientY);
+                        break;
+                    }
+                }
+            }, { passive: false });
+
+            function endStick(e) {
+                if (stickTouchId === null) return;
+                for (const t of e.changedTouches) {
+                    if (t.identifier === stickTouchId) {
+                        stickTouchId = null;
+                        stickKnob.style.transform = 'translate3d(0, 0, 0)';
+                        if (rt) rt.setTouchMove(0, 0);
+                        break;
+                    }
+                }
+            }
+            stickZone.addEventListener('touchend', endStick, { passive: false });
+            stickZone.addEventListener('touchcancel', endStick, { passive: false });
+
+            // Touch-look on main viewport
+            let lookTouchId = null;
+            let lastLook = { x: 0, y: 0 };
+            lookZone.addEventListener('touchstart', (e) => {
+                if (lookTouchId !== null || !e.changedTouches.length) return;
+                e.preventDefault();
+                if (rt) rt.unlockAudio();
+                const t = e.changedTouches[0];
+                lookTouchId = t.identifier;
+                lastLook = { x: t.clientX, y: t.clientY };
+            }, { passive: false });
+
+            lookZone.addEventListener('touchmove', (e) => {
+                if (lookTouchId === null) return;
+                for (const t of e.changedTouches) {
+                    if (t.identifier === lookTouchId) {
+                        e.preventDefault();
+                        const dx = t.clientX - lastLook.x;
+                        const dy = t.clientY - lastLook.y;
+                        lastLook = { x: t.clientX, y: t.clientY };
+                        if (rt) rt.lookDelta(dx * 1.45, dy * 1.45);
+                        break;
+                    }
+                }
+            }, { passive: false });
+
+            function endLook(e) {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === lookTouchId) {
+                        lookTouchId = null;
+                        break;
+                    }
+                }
+            }
+            lookZone.addEventListener('touchend', endLook, { passive: false });
+            lookZone.addEventListener('touchcancel', endLook, { passive: false });
+
+            // Helper for holdable action buttons (optionally allowing drag-to-aim while held)
+            function bindHoldBtn(id, onPress, onRelease, allowAimDrag) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                let tid = null;
+                let lastPos = { x: 0, y: 0 };
+                el.addEventListener('touchstart', (e) => {
+                    if (tid !== null || !e.changedTouches.length) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (rt) rt.unlockAudio();
+                    const t = e.changedTouches[0];
+                    tid = t.identifier;
+                    lastPos = { x: t.clientX, y: t.clientY };
+                    el.classList.add('pressed');
+                    onPress();
+                }, { passive: false });
+                if (allowAimDrag) {
+                    el.addEventListener('touchmove', (e) => {
+                        if (tid === null) return;
+                        for (const t of e.changedTouches) {
+                            if (t.identifier === tid) {
+                                e.preventDefault();
+                                const dx = t.clientX - lastPos.x;
+                                const dy = t.clientY - lastPos.y;
+                                lastPos = { x: t.clientX, y: t.clientY };
+                                if (rt) rt.lookDelta(dx * 1.35, dy * 1.35);
+                                break;
+                            }
+                        }
+                    }, { passive: false });
+                }
+                function release(e) {
+                    for (const t of e.changedTouches) {
+                        if (t.identifier === tid) {
+                            tid = null;
+                            el.classList.remove('pressed');
+                            onRelease();
+                            break;
+                        }
+                    }
+                }
+                el.addEventListener('touchend', release, { passive: false });
+                el.addEventListener('touchcancel', release, { passive: false });
+            }
+
+            bindHoldBtn('tb-fire', () => rt && rt.setMouseButton(1, true), () => rt && rt.setMouseButton(1, false), true);
+            bindHoldBtn('tb-alt', () => rt && rt.setMouseButton(3, true), () => rt && rt.setMouseButton(3, false), true);
+            bindHoldBtn('tb-jump', () => rt && rt.setKey(44, true), () => rt && rt.setKey(44, false), false);
+            bindHoldBtn('tb-hook', () => rt && rt.setKey(8, true), () => rt && rt.setKey(8, false), false);
+            bindHoldBtn('tb-jet', () => rt && rt.setKey(225, true), () => rt && rt.setKey(225, false), false);
+
+            const prevBtn = document.getElementById('tb-wpn-prev');
+            const nextBtn = document.getElementById('tb-wpn-next');
+            if (prevBtn) prevBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (rt) { rt.unlockAudio(); rt.cycleWeapon(-1); }
+            }, { passive: false });
+            if (nextBtn) nextBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (rt) { rt.unlockAudio(); rt.cycleWeapon(1); }
+            }, { passive: false });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupTouchControls();
+            const canvas = document.getElementById('xonolite-canvas');
+            try {
+                rt = await window.ArganRustRuntime.mount({
+                    wasmUrl: 'xonolite.wasm?v=20261126dev12',
+                    canvas,
+                    onStatus: (msg) => setStatus(msg, false),
+                    onStats: (st) => {
+                        window.__xonoliteStats = st;
+                        const el = document.getElementById('hud-stats');
+                        if (el) {
+                            el.textContent = `FPS ${st.fps} | Fragy ${st.frags}`;
+                        }
+                        updateMapButtons(st.mapIdx);
+                    },
+                    onPointerLockChange: (locked) => {
+                        document.body.classList.toggle('pointer-locked', locked);
+                        if (!touchModeEnabled) {
+                            const ov = document.getElementById('overlay');
+                            if (ov) ov.classList.toggle('hidden', locked);
+                            if (rt && rt.exports && typeof rt.exports.wasm_set_paused === 'function') {
+                                rt.exports.wasm_set_paused(locked ? 0 : 1);
+                            }
+                        }
+                    }
+                });
+                window.__xonoliteRuntime = rt;
+                window.__xonoliteStats = rt.getStats();
+                if (rt.isTouchDevice) {
+                    toggleTouchMode(true);
+                }
+                if (rt.exports && typeof rt.exports.wasm_set_paused === 'function') {
+                    rt.exports.wasm_set_paused(0);
+                }
+            } catch (err) {
+                console.error(err);
+                setStatus('Chyba: ' + (err && err.message ? err.message : String(err)), true);
+            }
+        });
+    </script>
+</body>
+</html>
