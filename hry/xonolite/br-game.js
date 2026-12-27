@@ -78,9 +78,10 @@
   const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.15, 620);
   scene.add(camera);
 
-  const sky = GFX.createSkyDome(480); scene.add(sky.mesh);
-  const ocean = GFX.createOceanPlane(760); scene.add(ocean.mesh);
-  const gpuFX = GFX.createGPUParticlePool(900); scene.add(gpuFX.points);
+  const sky = GFX.createSkyDome(520); scene.add(sky.mesh);
+  const ocean = GFX.createOceanPlane(820); scene.add(ocean.mesh);
+  const ambientFX = GFX.createAmbientParticles(1200); scene.add(ambientFX.points);
+  const gpuFX = GFX.createGPUParticlePool(1400); scene.add(gpuFX.points);
   scene.environment = GFX.buildSkyEnvMap(renderer, GFX.LUT_PRESETS[0]);
 
   const hemi = new THREE.HemisphereLight(0xc2e2ff, 0x3b5230, 0.92); scene.add(hemi);
@@ -586,9 +587,10 @@
         }
         if (hitObj.hp <= 0) {
           hitObj.alive = false;
-          hitObj.mesh.visible = false;
+          if (hitObj.hide) hitObj.hide();
+          else if (hitObj.mesh) hitObj.mesh.visible = false;
           player.mats[hitObj.matType] += hitObj.amount;
-          gpuFX.burst(hitObj.x, hitObj.y + 1.5, hitObj.z, col, 24, 9, 0.6, 30);
+          gpuFX.burst(hitObj.x, hitObj.y + 1.5, hitObj.z, col, 28, 10, 0.65, 32);
           renderHotbar();
         }
       } else if (hitKind === 'wall') {
@@ -673,7 +675,7 @@
     const sz = mode === 'multi' ? (Math.random() - 0.5) * 14 : 25.0;
     const sy = Math.max(2, island.getHeight(sx, sz)) + 0.15;
     player = {
-      x: sx, y: sy, z: sz, vy: 0, yaw: Math.PI, pitch: -0.04, grounded: true, walkPhase: 0,
+      x: sx, y: sy, z: sz, vy: 0, yaw: Math.PI - 0.18, pitch: -0.02, grounded: true, walkPhase: 0,
       hp: 100, shield: 25, alive: true, fireCd: 0,
       mats: { wood: 120, brick: 80, metal: 40 },
       slots: [
@@ -899,9 +901,12 @@
 
   Object.defineProperty(window, '__XONOLITE_BR_DEBUG', {
     get: () => ({
-      version: 'br1-fn-like', gpu: gpuInfo.shortName, rtEnabled: isRTOn(), running, mode: gameMode,
+      version: 'br2-real-pbr-instanced', gpu: gpuInfo.shortName, rtEnabled: isRTOn(), running, mode: gameMode,
       seed: worldSeed, camMode, buildMode, builds: builds.length, botsAlive: bots.filter(b => b.alive).length,
       chests: island ? island.chests.length : 0, trees: island ? island.counts.trees : 0,
+      rocks: island ? island.counts.rocks : 0, crates: island ? island.counts.crates : 0,
+      grass: island ? island.counts.grass : 0, buildings: island ? island.counts.buildings : 0,
+      ambientParticles: 1200, burstPool: 1400,
       hp: Math.round(player.hp), shield: Math.round(player.shield), mats: player.mats, kills,
       stormR: Math.round(storm.r), pos: [Math.round(player.x), Math.round(player.y), Math.round(player.z)]
     })
@@ -918,8 +923,12 @@
     const tSec = now * 0.001;
     sky.uniforms.uTime.value = tSec;
     ocean.uniforms.uTime.value = tSec;
+    const dprFX = Math.min(window.devicePixelRatio || 1, 1.75);
     gpuFX.uniforms.uTime.value = tSec;
-    gpuFX.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 1.75);
+    gpuFX.uniforms.uPixelRatio.value = dprFX;
+    ambientFX.uniforms.uTime.value = tSec;
+    ambientFX.uniforms.uPixelRatio.value = dprFX;
+    ambientFX.uniforms.uCenter.value.copy(camera.position);
     stormMat.uniforms.uTime.value = tSec;
     post.uniforms.uTime.value = tSec;
 
@@ -1103,9 +1112,9 @@
       drawHUD();
     } else {
       // Sweeping scenic showcase around Tilted Pines & procedural island in Lobby!
-      const t = now * 0.00018;
-      camera.position.set(-18 + Math.cos(t) * 58, 28, 6 + Math.sin(t) * 58);
-      camera.lookAt(-18, 9, 8);
+      const t = now * 0.00016;
+      camera.position.set(Math.cos(t) * 58, 30, -4 + Math.sin(t) * 58);
+      camera.lookAt(4, 12, -8);
       fpvWeapon.visible = false;
       ghostGroup.visible = false;
       post.uniforms.uSpeed.value = 0; post.uniforms.uTurnVel.value = 0; post.uniforms.uHitFlash.value = 0; post.uniforms.uStormTint.value = 0;
