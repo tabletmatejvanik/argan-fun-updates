@@ -1,35 +1,65 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <script src="js/argan-ui-fx.js?v=20261126dev7"></script>
+    <script src="js/argan-ui-fx.js?v=20261224fx"></script>
+    <script src="js/argan-pill-theme.js?v=20261225pill3"></script>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>arga(n) | Free Cyber Games</title>
-    <meta name="description" content="Play free online cyber arcade games, 3D open-world action (Cyber Theft 3D), TSA & police inspector simulators, puzzle games, and fun web tools directly in your browser on argan.fun.">
-    <meta name="keywords" content="arga(n), argan.fun, free browser games, cyber games, Cyber Theft 3D, online arcade, HTML5 games, fun tools, Czech games">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <title>arga(n) — 22+ cyber her zdarma v prohlížeči | 3D FPS, akce &amp; arkády</title>
+    <meta name="description" content="Hraj 22+ cyber her zdarma přímo v prohlížeči bez stahování! 3D FPS, open-world akce, simulátory, arkády, globální žebříčky i Edu kvízy na argan.fun.">
+    <meta name="keywords" content="arga(n), argan.fun, hry zdarma v prohlížeči, cyber hry, online hry, 3D FPS, Xonolite, Cyber Theft 3D, WebGL hry, Rust WASM, Edu kvízy, zábavné nástroje">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#00f0ff">
+    <meta name="application-name" content="arga(n)">
+    <meta name="apple-mobile-web-app-title" content="arga(n)">
     <link rel="canonical" href="https://argan.fun/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261223">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261223">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261223">
+    <link rel="shortcut icon" href="/favicon.ico?v=20261223">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261223">
+    <link rel="manifest" href="/site.webmanifest?v=20261223">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="cs_CZ">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:site_name" content="arga(n)">
-    <meta property="og:title" content="arga(n) | Free Cyber Games & Web Arcade">
-    <meta property="og:description" content="Play 17+ free HTML5 & 3D WebGL cyber games, compete on global leaderboards, and explore Fun Tools directly in your browser.">
+    <meta property="og:title" content="arga(n) — 22+ cyber her zdarma přímo v prohlížeči">
+    <meta property="og:description" content="3D arénová FPS, open-world akce, simulátory, arkády, globální žebříčky i živé Edu kvízy. Bez stahování, okamžitě na argan.fun!">
     <meta property="og:url" content="https://argan.fun/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="arga(n) | Free Cyber Games">
-    <meta name="twitter:description" content="Play free 3D & arcade browser games on argan.fun — no downloads required.">
+    <meta property="og:image" content="https://argan.fun/icon-192.png?v=20261223">
+    <meta property="og:image:alt" content="arga(n) — Cyber hry zdarma v prohlížeči">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="arga(n) — 22+ cyber her zdarma v prohlížeči">
+    <meta name="twitter:description" content="Hraj 3D FPS, open-world akce, simulátory i arkády zdarma bez stahování na argan.fun.">
+    <meta name="twitter:image" content="https://argan.fun/icon-192.png?v=20261223">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "arga(n) - Free Cyber Games",
-      "alternateName": "argan.fun",
-      "url": "https://argan.fun/",
-      "description": "Free cyber-themed browser games portal, 3D WebGL arcade, leaderboards, community forum, and fun web tools.",
-      "inLanguage": ["cs", "en"]
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "arga(n)",
+          "alternateName": ["argan.fun", "arga(n) - Cyber hry zdarma"],
+          "url": "https://argan.fun/",
+          "description": "Český a anglický herní portál s 22+ cyber hrami zdarma v prohlížeči — 3D WebGL & Rust WASM akce, simulátory, arkády, globální žebříčky, Edu kvízy a zábavné nástroje.",
+          "inLanguage": ["cs", "en"]
+        },
+        {
+          "@type": "Organization",
+          "name": "arga(n)",
+          "url": "https://argan.fun/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://argan.fun/icon-192.png?v=20261223",
+            "width": 192,
+            "height": 192
+          }
+        }
+      ]
     }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
@@ -786,6 +816,7 @@
         </div>
         <div class="nav-links">
             <a href="index.html" class="active">Home</a>
+            <a href="artifacts.html">💎 Artefakty</a>
             <a href="scroll.html">Scroll Games</a>
             <a href="edu.html">Edu</a>
             <a href="social.html">📱 Social</a>
@@ -814,6 +845,7 @@
                 ⚡ <span>CYBER PASS / ULTRA</span> — Odemkni prémiové hry a EDU
             </a>
         </div>
+        <p class="portal-seo-lead" style="color:#a9b8d4;font-size:1.05rem;line-height:1.45;margin:-0.65rem 0 1.25rem;max-width:920px;">Hraj 22+ cyber her zdarma přímo v prohlížeči bez stahování — 3D arénová FPS, open-world akce, simulátory, arkády, globální žebříčky i živé Edu kvízy.</p>
         <div class="section-tabs" id="section-tabs">
             <button type="button" class="section-tab active" onclick="selectSection('ALL', this)">🌐 Všechny sekce</button>
             <button type="button" class="section-tab" onclick="selectSection('normal', this)">🎮 Normal</button>
@@ -869,6 +901,7 @@
 
     <script src="js/argan-i18n.js?v=20261125u"></script>
     <script src="js/argan-cookies.js?v=20261125u"></script>
+    <script src="js/argan-artifacts-nav.js?v=20261225art1"></script>
     <script>
         if (window.ArganI18n && typeof window.ArganI18n.registerTranslations === 'function') {
             window.ArganI18n.registerTranslations([
@@ -1292,7 +1325,7 @@
                 iframe.focus();
                 if (iframe.contentWindow) iframe.contentWindow.focus();
             };
-            iframe.src = `hry/${folder}/index.html?v=20261127s3`;
+            iframe.src = `hry/${folder}/index.html?v=${Date.now()}`;
             modal.style.display = 'flex';
             setTimeout(() => {
                 iframe.focus();
