@@ -139,31 +139,92 @@
   ghostCone.rotation.y = Math.PI * 0.25;
   ghostGroup.add(ghostWall, ghostFloor, ghostRamp, ghostCone);
 
-  // Sculpted Character Builder (used for local player, P2P friends & 15 AI bots!)
-  function createAvatar(shirtHex, skinHex = 0xf1c27d) {
+  // Realistic Articulated Tactical Soldier / Hero Avatar (boots, kneepads, plate carrier, pouches, Ops-Core helmet + NVG mount + headset, reflective visor, backpack w/ antenna & LED, multi-part rifle!)
+  function createAvatar(shirtHex, skinHex = 0xe8b48c) {
     const g = new THREE.Group();
-    const shirt = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.55, metalness: 0.1 });
-    const pants = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72 });
-    const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.55 });
-    const visor = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.85 });
-    const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.52, 4, 8), pants); legL.position.set(-0.18, 0.42, 0); legL.castShadow = true;
-    const legR = legL.clone(); legR.position.x = 0.18;
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.52, 5, 10), shirt); torso.position.set(0, 1.18, 0); torso.castShadow = true;
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.22), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.4 })); pack.position.set(0, 1.24, -0.28);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), skin); head.position.set(0, 1.78, 0); head.castShadow = true;
-    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.255, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.55 })); helm.position.set(0, 1.81, -0.01); helm.castShadow = true;
-    const shades = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.10, 0.14), visor); shades.position.set(0, 1.79, 0.18);
-    const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.10, 0.45, 4, 8), shirt); armL.position.set(-0.38, 1.20, 0.16); armL.rotation.x = -0.8;
-    const armR = armL.clone(); armR.position.x = 0.38;
-    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.62), visor); gun.position.set(0.38, 1.15, 0.45);
-    // Floating HP bar for enemies
+    const jacket = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.68, metalness: 0.08 });
+    const pants = new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.80, metalness: 0.06 });
+    const armor = new THREE.MeshStandardMaterial({ color: 0x1b222e, roughness: 0.46, metalness: 0.48 });
+    const gear = new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.78, metalness: 0.14 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x171412, roughness: 0.62, metalness: 0.15 });
+    const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.58, metalness: 0.02 });
+    const visor = new THREE.MeshPhysicalMaterial({ color: 0x0b1628, roughness: 0.08, metalness: 0.88, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.30, metalness: 0.84 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: shirtHex === 0x0284c7 ? 0x38bdf8 : (shirtHex === 0x22c55e ? 0x4ade80 : 0xff3b5c) });
+
+    function makeLeg(sideX) {
+      const hip = new THREE.Group(); hip.position.set(sideX, 0.88, 0);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.102, 0.40, 10), pants); thigh.position.set(0, -0.20, 0); thigh.castShadow = true;
+      const knee = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.13, 0.11), armor); knee.position.set(0, -0.40, 0.078); knee.castShadow = true;
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.084, 0.34, 10), pants); shin.position.set(0, -0.57, 0); shin.castShadow = true;
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.25), bootMat); boot.position.set(0, -0.78, 0.055); boot.castShadow = true;
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.27), armor); sole.position.set(0, -0.855, 0.055);
+      hip.add(thigh, knee, shin, boot, sole); return hip;
+    }
+    const legL = makeLeg(-0.145), legR = makeLeg(0.145);
+
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.20, 0.24), pants); pelvis.position.set(0, 0.94, 0); pelvis.castShadow = true;
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.08, 0.28), gear); belt.position.set(0, 1.00, 0);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.04), steel); buckle.position.set(0, 1.00, 0.145);
+    const pouchL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.09), gear); pouchL.position.set(-0.22, 0.98, 0.04);
+    const pouchR = pouchL.clone(); pouchR.position.x = 0.22;
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.48, 0.24), jacket); torso.position.set(0, 1.24, 0); torso.castShadow = true;
+    const vestF = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.08), armor); vestF.position.set(0, 1.26, 0.135); vestF.castShadow = true;
+    const vestB = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 0.075), armor); vestB.position.set(0, 1.26, -0.135); vestB.castShadow = true;
+    const mag1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.055), gear); mag1.position.set(-0.095, 1.17, 0.18);
+    const mag2 = mag1.clone(); mag2.position.x = 0.0;
+    const mag3 = mag1.clone(); mag3.position.x = 0.095;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.09, 10), armor); collar.position.set(0, 1.50, 0);
+    const padL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.22), armor); padL.position.set(-0.28, 1.43, 0); padL.rotation.z = 0.3; padL.castShadow = true;
+    const padR = padL.clone(); padR.position.x = 0.28; padR.rotation.z = -0.3;
+
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.16), gear); pack.position.set(0, 1.26, -0.245); pack.castShadow = true;
+    const packTop = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.30, 10), armor); packTop.rotation.z = Math.PI * 0.5; packTop.position.set(0, 1.47, -0.24); packTop.castShadow = true;
+    const packSub = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.07), armor); packSub.position.set(0, 1.17, -0.335);
+    const ledBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.02), ledMat); ledBar.position.set(0, 1.38, -0.335);
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.42, 6), steel); antenna.position.set(0.11, 1.62, -0.25);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.09, 0.12, 10), skin); neck.position.set(0, 1.54, 0);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 12), skin); head.scale.set(0.92, 1.06, 0.98); head.position.set(0, 1.68, 0); head.castShadow = true;
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.186, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), armor); helm.scale.set(0.96, 1.02, 1.05); helm.position.set(0, 1.70, -0.015); helm.castShadow = true;
+    const helmRim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.035, 0.09), steel); helmRim.position.set(0, 1.71, 0.155);
+    const nvgMount = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.065, 0.055), steel); nvgMount.position.set(0, 1.77, 0.19);
+    const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.045, 10), gear); earL.rotation.z = Math.PI * 0.5; earL.position.set(-0.175, 1.67, -0.02);
+    const earR = earL.clone(); earR.position.x = 0.175;
+    const shades = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.088, 0.11), visor); shades.position.set(0, 1.69, 0.128);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.335, 0.032, 0.28), gear); band.position.set(0, 1.69, -0.01);
+
+    const armL = new THREE.Group(); armL.position.set(-0.27, 1.40, 0.02);
+    const uL = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.29, 8), jacket); uL.position.set(0, -0.14, 0); uL.castShadow = true;
+    const elL = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.085, 0.085), armor); elL.position.set(0, -0.28, -0.02);
+    const fL = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.052, 0.26, 8), jacket); fL.position.set(0.08, -0.36, 0.12); fL.rotation.set(-1.1, 0, -0.3);
+    const handL = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.08, 0.10), armor); handL.position.set(0.16, -0.40, 0.24);
+    armL.add(uL, elL, fL, handL); armL.rotation.x = -0.35;
+
+    const armR = new THREE.Group(); armR.position.set(0.27, 1.40, 0.02);
+    const uR = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.29, 8), jacket); uR.position.set(0, -0.14, 0); uR.castShadow = true;
+    const elR = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.085, 0.085), armor); elR.position.set(0, -0.28, -0.02);
+    const fR = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.052, 0.26, 8), jacket); fR.position.set(-0.02, -0.34, 0.13); fR.rotation.set(-1.25, 0, 0.1);
+    const handR = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.08, 0.10), armor); handR.position.set(-0.02, -0.36, 0.25);
+    armR.add(uR, elR, fR, handR); armR.rotation.x = -0.35;
+
+    const gun = new THREE.Group(); gun.position.set(0.24, 1.13, 0.34);
+    const rec = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.098, 0.34), armor); rec.castShadow = true;
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.095, 0.20), gear); stock.position.set(0, -0.015, -0.25);
+    const hGuard = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.072, 0.24), steel); hGuard.position.set(0, 0.012, 0.24);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.28, 8), steel); barrel.rotation.x = Math.PI * 0.5; barrel.position.set(0, 0.020, 0.42);
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.15, 0.065), armor); mag.position.set(0, -0.10, 0.06); mag.rotation.x = 0.2;
+    const optic = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.048, 0.095), steel); optic.position.set(0, 0.072, -0.02);
+    gun.add(rec, stock, hGuard, barrel, mag, optic);
+
     const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.11), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide }));
-    hpBg.position.set(0, 2.38, 0);
+    hpBg.position.set(0, 2.28, 0);
     const hpFg = new THREE.Mesh(new THREE.PlaneGeometry(0.89, 0.07), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide }));
-    hpFg.position.set(0, 2.38, 0.01);
+    hpFg.position.set(0, 2.28, 0.01);
     hpBg.visible = false; hpFg.visible = false;
-    g.add(legL, legR, torso, pack, head, helm, shades, armL, armR, gun, hpBg, hpFg);
-    return { group: g, legL, legR, armR, gun, hpBg, hpFg, shirtMat: shirt };
+    g.add(legL, legR, pelvis, belt, buckle, pouchL, pouchR, torso, vestF, vestB, mag1, mag2, mag3, collar, padL, padR, pack, packTop, packSub, ledBar, antenna, neck, head, helm, helmRim, nvgMount, earL, earR, shades, band, armL, armR, gun, hpBg, hpFg);
+    return { group: g, legL, legR, armL, armR, gun, hpBg, hpFg, shirtMat: jacket };
   }
 
   // Global Match State
@@ -901,11 +962,12 @@
 
   Object.defineProperty(window, '__XONOLITE_BR_DEBUG', {
     get: () => ({
-      version: 'br2-real-pbr-instanced', gpu: gpuInfo.shortName, rtEnabled: isRTOn(), running, mode: gameMode,
+      version: 'br3-organic-hero', gpu: gpuInfo.shortName, rtEnabled: isRTOn(), running, mode: gameMode,
       seed: worldSeed, camMode, buildMode, builds: builds.length, botsAlive: bots.filter(b => b.alive).length,
       chests: island ? island.chests.length : 0, trees: island ? island.counts.trees : 0,
-      rocks: island ? island.counts.rocks : 0, crates: island ? island.counts.crates : 0,
-      grass: island ? island.counts.grass : 0, buildings: island ? island.counts.buildings : 0,
+      pines: island ? island.counts.pines : 0, oaks: island ? island.counts.oaks : 0,
+      rocks: island ? island.counts.rocks : 0, shrubs: island ? island.counts.shrubs : 0,
+      crates: island ? island.counts.crates : 0, grass: island ? island.counts.grass : 0, buildings: island ? island.counts.buildings : 0,
       ambientParticles: 1200, burstPool: 1400,
       hp: Math.round(player.hp), shield: Math.round(player.shield), mats: player.mats, kills,
       stormR: Math.round(storm.r), pos: [Math.round(player.x), Math.round(player.y), Math.round(player.z)]
@@ -1000,10 +1062,14 @@
 
       // Sync player avatar
       myAvatar.group.visible = camMode === 0;
-      myAvatar.group.position.set(player.x, player.y, player.z);
-      myAvatar.group.rotation.y = player.yaw;
-      myAvatar.legL.rotation.x = Math.sin(player.walkPhase) * (mag > 0.06 ? 0.55 : 0);
-      myAvatar.legR.rotation.x = -Math.sin(player.walkPhase) * (mag > 0.06 ? 0.55 : 0);
+      const moveAmt = mag > 0.06 ? (sprint ? 0.72 : 0.48) : 0;
+      myAvatar.group.position.set(player.x, player.y + Math.abs(Math.sin(player.walkPhase)) * moveAmt * 0.09, player.z);
+      myAvatar.group.rotation.set(moveAmt * 0.08, player.yaw, 0, 'YXZ');
+      myAvatar.legL.rotation.x = Math.sin(player.walkPhase) * moveAmt;
+      myAvatar.legR.rotation.x = -Math.sin(player.walkPhase) * moveAmt;
+      if (myAvatar.armL) myAvatar.armL.rotation.x = -0.35 + Math.sin(player.walkPhase) * moveAmt * 0.14;
+      myAvatar.armR.rotation.x = -0.35 - Math.sin(player.walkPhase) * moveAmt * 0.08;
+      myAvatar.gun.position.y = 1.13 + Math.sin(tSec * 2.4) * 0.012 + recoil * 0.03;
 
       // Build ghost hologram preview
       if (buildMode) {
