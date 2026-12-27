@@ -13,7 +13,7 @@ Bezpečně sdílitelné zdroje, patche a lokální projekty pro portál **argan.
 - **`hry/subway-surfers/` — Subway Surfers: Argan Metro** (`?v=20261226ss2`)
   - Neinvazivní clean daylight wrapper (`subway-gfx.js`), původní `game.js`, `models.js` a `textures.js` ponechány beze změny.
   - Skyline kotvený na horizont, lesklejší kolejnice a vlhký štěrk, denní Rayleigh+Mie obloha s FBM mraky, sluneční GPU částice, jemný RT-Hybrid + contact AO, jemný motion blur a LUT presety (`CLEAN`, `GOLDEN`, `MORNING`, `SUNSET`).
-- **`hry/xonolite/` — Xonolite (Rust + WASM Arena FPS)** (`?v=20261227xn2`, `dev`)
+- **`hry/xonolite/` — Xonolite (Rust + WASM Arena FPS)** (`?v=20261227xn2`)
   - Neinvazivní WebGL2 compositor wrapper (`xonolite-gfx.js`), původní `xonolite.wasm`, touch ovládání, pointer-lock i audio ponechány beze změny.
   - Procedurální PBR normal/roughness micro-relief, map-aware Rayleigh+Mie atmosférický scattering (`Xon-Dance`, `Glowplant`, `Space`), GPU částice, WebGL2 RT-Hybrid odrazy podlahy + contact AO (auto na Adreno 640+, Intel Arc, NVIDIA, AMD, Apple GPU), separable bloom a color grading (`ARENA`, `CYBER`, `SOLAR`, `EMERALD`).
 
