@@ -434,6 +434,33 @@ if (window.THREE && window.THREE.WebGLRenderer) {
         if (s.type === 'paint' && s.src && s.dst) s.dst.color.copy(s.src.color);
         else if (s.type === 'siren' && s.srcL && s.dstL) { s.dstL.color.copy(s.srcL.color); s.dstR.color.copy(s.srcR.color); }
       }
+      // Hide canopy/interior/rider head on the actively driven FPV vehicle so cockpit view is crystal clear
+      for (const top of scene.children) {
+        if (!top.isGroup || top.name === '__ct_mega_city') continue;
+        for (const ent of top.children) {
+          if (!ent.isGroup || !ent.userData || !ent.userData.__pbrUpgraded) continue;
+          const rig = ent.getObjectByName('__pbr_veh_rig');
+          if (!rig) continue;
+          const fpvHide = Boolean(ent.userData.__isFPVCar);
+          if (rig.userData.__fpvHidden !== fpvHide) {
+            rig.userData.__fpvHidden = fpvHide;
+            const isBikeRig = rig.children.length > 14 && rig.children.some(o => o.isMesh && o.geometry && o.geometry.type === 'SphereGeometry' && Math.abs(o.position.y - 1.76) < 0.05);
+            for (const ch of rig.children) {
+              if (!ch.isMesh) continue;
+              const isGlass = ch.material && ch.material === state.pbr.glassTintMat;
+              const isInterior = ch.material && ch.material === state.pbr.interiorMat;
+              const gType = ch.geometry && ch.geometry.type;
+              const isRiderPart = isBikeRig && (
+                (ch.position.y >= 1.28 && (gType === 'SphereGeometry' || gType === 'CapsuleGeometry' || gType === 'CylinderGeometry')) ||
+                (ch.position.y >= 1.38 && gType === 'BoxGeometry')
+              );
+              if (isGlass || isInterior || isRiderPart) {
+                ch.visible = !fpvHide;
+              }
+            }
+          }
+        }
+      }
       if (q === 'pixelated') { state.rain.points.visible = state.bursts.points.visible = state.sky.mesh.visible = false; return origRender(scene, camera); }
       state.rain.points.visible = state.bursts.points.visible = state.sky.mesh.visible = true;
       const dw = state.gl.drawingBufferWidth || 900, dh = state.gl.drawingBufferHeight || 500;
