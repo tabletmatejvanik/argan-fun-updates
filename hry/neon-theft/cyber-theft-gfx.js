@@ -362,13 +362,18 @@ function rebuildCyberCity(scene, aniso) {
       enhGroup.add(br, brGlass);
     }
   }
-  const coneGeo = new THREE.ConeGeometry(4.4, 6.2, 18, 1, true);
+  const coneGeo = new THREE.ConeGeometry(2.75, 6.2, 24, 1, true);
   const coneMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-      void main(){ float vert=smoothstep(0.0,0.72,vUv.y)*smoothstep(1.0,0.88,vUv.y); float edge=pow(abs(dot(normalize(vN),normalize(vV))),1.85);
-        gl_FragColor=vec4(1.0,0.80,0.46,vert*edge*0.22); }`,
+      void main(){
+        float vert = smoothstep(0.08, 0.84, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+        float ndotv = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);
+        float edge = pow(ndotv, 2.8);
+        float core = mix(0.45, 1.0, vUv.y);
+        gl_FragColor = vec4(1.0, 0.78, 0.44, vert * edge * core * 0.13);
+      }`,
   });
   for (let i = 0; i < Math.min(lamps.length, 90); i += 2) {
     const l = lamps[i], cone = new THREE.Mesh(coneGeo, coneMat); cone.position.set(l.position.x, l.position.y - 3.1, l.position.z); enhGroup.add(cone);
