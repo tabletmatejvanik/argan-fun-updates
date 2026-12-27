@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=arga(n)
+Comment=argan.fun
+Exec=/usr/local/bin/argan-fun
+Terminal=false
+Type=Application
+Categories=Game;
+StartupWMClass=argan-fun

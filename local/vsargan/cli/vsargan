@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec python3 /home/mates/Projekty/vsargan/cli/vsargan_cli.py "$@"

@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <script src="js/argan-ui-fx.js?v=20261224fx"></script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arga(n) | VSArgan — Cloud VSCodium, 1 GiB Upload &amp; AI CLI</title>
+    <meta name="theme-color" content="#00f0ff">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --cyan: #00f0ff;
+            --pink: #ff007f;
+            --acid: #39ff14;
+            --amber: #ffbe0b;
+            --purple: #9d4edd;
+            --border: rgba(0,240,255,0.26);
+            --ch-color: #00f0ff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rajdhani', sans-serif; background: #000; color: #eef6ff;
+            display: flex; min-height: 100dvh; overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(0,240,255,0.12), transparent 34%),
+                radial-gradient(circle at 86% 80%, rgba(255,0,127,0.12), transparent 36%);
+        }
+        body[data-channel="beta"] { --ch-color: #ffbe0b; }
+        body[data-channel="stable"] { --ch-color: #ff007f; }
+        .sidebar { width: clamp(205px,17vw,255px); flex-shrink: 0; background: rgba(15,15,28,0.88); border-right: 1px solid var(--border); padding: 1.5rem 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow-y: auto; z-index: 20; }
+        .sidebar-top { display: flex; justify-content: center; margin-bottom: 1.8rem; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); text-decoration: none; }
+        .nav-links { display: flex; flex-direction: column; gap: 0.6rem; padding: 0 1.2rem; flex: 1; }
+        .nav-links a { text-decoration: none; color: #ccc; font-size: 1.1rem; padding: 0.7rem 1rem; border-radius: 8px; border: 1px solid transparent; transition: .2s; }
+        .nav-links a:hover { color: #fff; background: rgba(0,240,255,0.1); border-color: var(--cyan); }
+        .nav-links a.active { color: var(--cyan); background: rgba(0,240,255,0.15); border-left: 4px solid var(--cyan); border-radius: 0 8px 8px 0; }
+        main { flex: 1; min-width: 0; padding: clamp(1rem,2.4vw,2.2rem); max-width: 1280px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; border-bottom: 2px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.15rem; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.5rem,2.5vw,2.15rem); }
+        h1 span { color: var(--cyan); text-shadow: 0 0 14px rgba(0,240,255,0.55); }
+        .pill { padding: 0.35rem 0.85rem; border-radius: 999px; font-family: 'Orbitron', monospace; font-size: 0.72rem; font-weight: 800; border: 1px solid var(--acid); color: var(--acid); background: rgba(57,255,20,0.08); white-space: nowrap; }
+        .pill.pink { border-color: var(--pink); color: #ff7ec0; background: rgba(255,0,127,0.1); }
+
+        .channel-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            background: rgba(5, 8, 20, 0.92); border: 1px solid var(--ch-color);
+            box-shadow: 0 0 18px rgba(0,240,255,0.12);
+            border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1.2rem;
+            transition: border-color .2s;
+        }
+        .channel-bar-left { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+        .channel-label { font-family: 'Orbitron', monospace; font-size: 0.72rem; color: #9fb2d4; letter-spacing: 0.06em; }
+        .ch-seg { display: inline-flex; background: #000; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 3px; gap: 3px; }
+        .ch-btn {
+            border: 1px solid transparent; background: transparent; color: #a7b6d2;
+            font-family: 'Orbitron', sans-serif; font-size: 0.76rem; font-weight: 800;
+            padding: 0.42rem 0.95rem; border-radius: 7px; cursor: pointer; transition: .18s;
+            letter-spacing: 0.05em;
+        }
+        .ch-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+        .ch-btn[data-ch="dev"].active { color: #000; background: var(--cyan); box-shadow: 0 0 14px rgba(0,240,255,0.55); }
+        .ch-btn[data-ch="beta"].active { color: #000; background: var(--amber); box-shadow: 0 0 14px rgba(255,190,11,0.55); }
+        .ch-btn[data-ch="stable"].active { color: #fff; background: var(--pink); box-shadow: 0 0 14px rgba(255,0,127,0.55); }
+        .ch-meta { font-family: monospace; font-size: 0.78rem; color: var(--ch-color); }
+        .ch-portal-links { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.8rem; color: #94a3b8; }
+        .ch-portal-links a {
+            color: #cbd5e1; text-decoration: none; font-family: 'Orbitron', monospace; font-size: 0.66rem;
+            padding: 0.25rem 0.55rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); transition: .18s;
+        }
+        .ch-portal-links a:hover, .ch-portal-links a.here { border-color: var(--ch-color); color: var(--ch-color); }
+        #stable-warn {
+            display: none; margin-bottom: 1rem; padding: 0.6rem 0.95rem; border-radius: 9px;
+            border: 1px solid var(--pink); background: rgba(255,0,127,0.12); color: #ffb3d9;
+            font-family: monospace; font-size: 0.82rem;
+        }
+        body[data-channel="stable"] #stable-warn { display: block; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.1rem; margin-bottom: 1.2rem; }
+        .card { background: #000; border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; margin-bottom: 1.2rem; }
+        .grid .card { margin-bottom: 0; }
+        .card h2 { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--cyan); margin-bottom: 0.75rem; }
+        label { display: block; font-family: 'Orbitron', monospace; font-size: 0.7rem; color: #cbd5e1; margin: 0.6rem 0 0.25rem; }
+        input, select, textarea { width: 100%; padding: 0.58rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: #050814; color: #fff; font-family: monospace; font-size: 0.88rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ch-color); }
+        .btn { padding: 0.58rem 1rem; border-radius: 8px; border: 1px solid var(--cyan); background: rgba(0,240,255,0.14); color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 0.74rem; font-weight: 800; cursor: pointer; transition: .18s; margin-top: 0.65rem; }
+        .btn:hover { background: var(--cyan); color: #000; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn.primary { background: linear-gradient(90deg, var(--acid), var(--cyan)); color: #000; border: none; }
+        .btn.pink { border-color: var(--pink); color: #ff85c0; background: rgba(255,0,127,0.14); }
+        .btn.amber { border-color: var(--amber); color: var(--amber); background: rgba(255,190,11,0.12); }
+        .progress { width: 100%; height: 12px; border-radius: 999px; background: #0a1020; border: 1px solid var(--border); overflow: hidden; margin-top: 0.75rem; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--acid)); transition: width .15s; }
+        pre { background: #03060f; border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; padding: 0.8rem; font-size: 0.78rem; color: #9cf8ff; overflow-x: auto; line-height: 1.48; margin-top: 0.5rem; }
+        #ide-frame-wrap { display: none; margin-top: 1rem; border: 2px solid var(--cyan); border-radius: 12px; overflow: hidden; height: 74dvh; background: #000; }
+        #ide-frame { width: 100%; height: 100%; border: none; }
+        .status-line { margin-top: 0.65rem; font-family: monospace; font-size: 0.8rem; color: var(--amber); min-height: 1.2rem; word-break: break-word; }
+
+        .browser-grid { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 1rem; margin-top: 0.8rem; }
+        .file-list { background: #03060f; border: 1px solid var(--border); border-radius: 10px; max-height: 360px; overflow-y: auto; padding: 0.35rem; font-family: monospace; font-size: 0.82rem; }
+        .file-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; width: 100%; text-align: left; background: transparent; color: #dce7fa; border: 1px solid transparent; padding: 0.42rem 0.6rem; border-radius: 6px; cursor: pointer; font-family: monospace; font-size: 0.82rem; }
+        .file-row:hover { background: rgba(0,240,255,0.1); border-color: rgba(0,240,255,0.3); }
+        .file-row.active { background: rgba(0,240,255,0.18); border-color: var(--cyan); color: #fff; }
+        .file-size { color: #7f94b5; font-size: 0.72rem; white-space: nowrap; }
+        #editor-text { min-height: 300px; resize: vertical; line-height: 1.45; font-size: 0.8rem; background: #03060f; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: sticky; padding: 0.7rem 1rem; }
+            .nav-links { flex-direction: row; overflow-x: auto; }
+            .nav-links a { white-space: nowrap; padding: 0.45rem 0.7rem; }
+            .browser-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-channel="dev">
+    <nav class="sidebar">
+        <div class="sidebar-top"><a href="index.html" class="logo">arga(n)</a></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="artifacts.html" id="nav-artifacts">💎 Artefakty</a>
+            <a href="vsargan.html" class="active">⚡ VSArgan</a>
+            <a href="gitgan.html">🐙 GitGan</a>
+            <a href="tools.html">🛠️ Zábavné nástroje</a>
+            <a href="admin.html" id="nav-admin-link" style="display:none;color:#ffbe0b;">🔐 Admin Kódy</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="top-bar">
+            <div>
+                <h1>⚡ <span>VSArgan</span> Control Center</h1>
+                <p style="color:#a9b8d4;">Custom VSCodium IDE (Web &amp; Desktop), live fetch/edit přes <b>Argan Remote MCP</b>, <b>1 GiB</b> chunked upload (Sync Server) a AI CLI.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <span class="pill">MAX UPLOAD: 1 GiB (1 073 741 824 B)</span>
+                <span class="pill pink" id="conn-pill">● NEZAPOJENO</span>
+            </div>
+        </div>
+
+        <section class="channel-bar" aria-label="Selektor kanálu">
+            <div class="channel-bar-left">
+                <span class="channel-label">CÍLOVÝ KANÁL:</span>
+                <div class="ch-seg" role="radiogroup" aria-label="Vyber kanál dev, beta nebo stable">
+                    <button type="button" class="ch-btn active" data-ch="dev" role="radio" aria-checked="true">DEV</button>
+                    <button type="button" class="ch-btn" data-ch="beta" role="radio" aria-checked="false">BETA</button>
+                    <button type="button" class="ch-btn" data-ch="stable" role="radio" aria-checked="false">STABLE</button>
+                </div>
+                <span class="ch-meta" id="ch-target-path">/projekty/argan/frontend/dev</span>
+            </div>
+            <div class="ch-portal-links">
+                <span>Stránka kanálu:</span>
+                <a href="/dev/vsargan.html" data-portal="dev">/dev/</a>
+                <a href="/beta/vsargan.html" data-portal="beta">/beta/</a>
+                <a href="/vsargan.html" data-portal="stable">/stable/</a>
+            </div>
+        </section>
+
+        <div id="stable-warn">⚠️ AKTIVNÍ KANÁL JE <strong>STABLE</strong> (produkce https://argan.fun). Ukládání a uploady vyžadují potvrzení před zápisem.</div>
+
+        <div class="grid">
+            <section class="card">
+                <h2>🔌 Připojení k serveru (MCP / Sync)</h2>
+                <label for="transport-mode">Transport</label>
+                <select id="transport-mode">
+                    <option value="mcp" selected>Argan Remote MCP (https://argan.fun/api/mcp — LIVE)</option>
+                    <option value="sync">VSArgan Sync Server (1 GiB chunky, vyžaduje daemon)</option>
+                </select>
+                <label for="sync-url" id="url-label">Endpoint URL</label>
+                <input id="sync-url" type="url" value="https://argan.fun/api/mcp" placeholder="https://argan.fun/api/mcp">
+                <label for="sync-tok">Bearer / MCP Token (zůstává jen v paměti / session)</label>
+                <input id="sync-tok" type="password" placeholder="Zadej MCP nebo VSArgan Bearer token...">
+                <label for="web-ide-url">Web VSCodium URL (volitelné, code-server)</label>
+                <input id="web-ide-url" type="url" placeholder="https://vs.argan.fun/">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="button" class="btn primary" id="btn-test">↻ Ověřit spojení &amp; načíst</button>
+                    <button type="button" class="btn" id="btn-open-ide">💻 Otevřít Web VSCodium</button>
+                    <button type="button" class="btn pink" id="btn-embed-ide">◫ Vložit IDE zde</button>
+                </div>
+                <div class="status-line" id="conn-status">Výchozí transport je živý Argan Remote MCP (https://argan.fun/api/mcp) — zadej token a klikni na Ověřit.</div>
+            </section>
+
+            <section class="card">
+                <h2>📦 1 GiB Resumable Chunked Upload</h2>
+                <label for="up-channel">Cílový kanál</label>
+                <select id="up-channel">
+                    <option value="dev" selected>dev (/projekty/argan/frontend/dev)</option>
+                    <option value="beta">beta (/projekty/argan/frontend/beta)</option>
+                    <option value="stable">stable (/projekty/argan/frontend)</option>
+                    <option value="backend">backend (vyžaduje --allow-backend)</option>
+                </select>
+                <label for="up-path">Vzdálená cesta</label>
+                <input id="up-path" type="text" value="uploads/package.zip">
+                <label for="up-file">Soubor (max. 1 GiB = 1 073 741 824 B)</label>
+                <input id="up-file" type="file">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="button" class="btn primary" id="btn-upload">🚀 Nahrát (8 MiB chunky + SHA-256)</button>
+                    <button type="button" class="btn pink" id="btn-cancel" disabled>✕ Zrušit</button>
+                </div>
+                <div class="progress"><div class="progress-fill" id="up-bar"></div></div>
+                <div class="status-line" id="up-status">V režimu MCP funguje push do 12 MiB; pro 1 GiB chunkovaný upload spusť vsargan_sync_server.py.</div>
+            </section>
+        </div>
+
+        <section class="card" id="art-folder-card">
+            <h2>💎 Artefakt — Upload složky &amp; auto-map (HTML / CSS / JS)</h2>
+            <p style="color:#a9b8d4;font-size:0.9rem;margin-bottom:0.65rem;">Vyber nebo přetáhni složku s <code>.html</code>, <code>.css</code>, <code>.js</code> (volitelně <code>thumb.svg/png</code>). VSArgan automaticky namapuje <code>entry</code>, <code>slug</code>, soubory do <code>artefakty/&lt;slug&gt;/</code> a zaregistruje artefakt do <code>artefakty/index.json</code>.</p>
+            <div class="grid" style="margin-bottom:0.75rem;">
+                <div>
+                    <label for="art-map-slug">Slug artefaktu (auto z názvu složky)</label>
+                    <input id="art-map-slug" type="text" placeholder="napr-muj-artefakt">
+                    <label for="art-map-title">Název artefaktu (auto z &lt;title&gt;)</label>
+                    <input id="art-map-title" type="text" placeholder="Můj artefakt">
+                </div>
+                <div>
+                    <label for="art-map-desc">Popis</label>
+                    <input id="art-map-desc" type="text" placeholder="Interaktivní HTML/CSS/JS artefakt nahraný přes VSArgan.">
+                    <label for="art-map-tags">Tagy (čárkou)</label>
+                    <input id="art-map-tags" type="text" placeholder="html, css, js, vsargan">
+                </div>
+            </div>
+            <div id="art-map-drop" style="border:2px dashed rgba(0,240,255,0.42);border-radius:12px;padding:1rem;text-align:center;cursor:pointer;background:#03060f;">
+                <div id="art-map-drop-lbl" style="font-family:monospace;font-size:0.84rem;color:#eef6ff;">📁 Přetáhni složku artefaktu sem nebo klikni pro výběr složky</div>
+                <div style="color:#7f94b5;font-size:0.78rem;margin-top:0.25rem;">Podporuje .html, .htm, .css, .js (+ volitelné .svg/.png/.jpg/.webp/.json)</div>
+            </div>
+            <input id="art-map-folder-inp" type="file" webkitdirectory directory multiple style="display:none;">
+            <div id="art-map-preview" style="margin-top:0.65rem;display:none;background:#03060f;border:1px solid var(--border);border-radius:10px;padding:0.65rem;max-height:170px;overflow-y:auto;font-family:monospace;font-size:0.78rem;"></div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn primary" id="btn-art-map-upload" disabled>🚀 Nahrát složku &amp; auto-mapovat</button>
+                <button type="button" class="btn" id="btn-art-map-pick">📁 Vybrat složku</button>
+                <button type="button" class="btn pink" id="btn-art-map-clear" disabled>✕ Vyčistit</button>
+            </div>
+            <div class="progress"><div class="progress-fill" id="art-map-bar"></div></div>
+            <div class="status-line" id="art-map-status">Připraveno — vyber složku se soubory artefaktu.</div>
+        </section>
+
+        <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                <h2 style="margin:0;">📂 Prohlížeč souborů &amp; živý fetch ze serveru</h2>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                    <select id="browse-channel" style="width:auto;padding:0.4rem 0.65rem;">
+                        <option value="dev" selected>dev</option>
+                        <option value="beta">beta</option>
+                        <option value="stable">stable</option>
+                        <option value="backend">backend (read)</option>
+                        <option value="sdk">sdk (read)</option>
+                    </select>
+                    <input id="browse-subpath" type="text" placeholder="podsložka (např. js)" style="width:170px;padding:0.4rem 0.65rem;">
+                    <button type="button" class="btn primary" id="btn-fetch-list" style="margin:0;">↻ Načíst</button>
+                </div>
+            </div>
+            <div class="browser-grid">
+                <div class="file-list" id="file-list"><div style="padding:0.6rem;color:#7f94b5;">Zadej token nahoře a klikni na „Načíst“.</div></div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+                        <span id="editor-path" style="font-family:monospace;font-size:0.82rem;color:#00f0ff;">(žádný otevřený soubor)</span>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <button type="button" class="btn primary" id="btn-save-file" style="margin:0;" disabled>💾 Uložit na server</button>
+                            <button type="button" class="btn amber" id="btn-promote-beta" style="margin:0;" disabled>↗ Promote beta</button>
+                            <button type="button" class="btn pink" id="btn-promote-stable" style="margin:0;" disabled>↗ Promote stable</button>
+                        </div>
+                    </div>
+                    <textarea id="editor-text" placeholder="Klikni na soubor vlevo pro stažení (fetch) ze serveru..."></textarea>
+                    <div class="status-line" id="browse-status"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>🤖 VSArgan AI CLI &amp; stdio MCP</h2>
+            <p style="color:#cbd5e1;font-size:0.95rem;">Lokální cesta projektu: <code>/home/mates/Projekty/vsargan</code> · příkaz: <code>vsargan</code></p>
+            <pre id="cli-snippet"></pre>
+        </section>
+
+        <div id="ide-frame-wrap">
+            <iframe id="ide-frame" src="" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const MAX_BYTES = 1024 * 1024 * 1024;
+            const CHUNK_BYTES = 8 * 1024 * 1024;
+            const DEFAULT_MCP_URL = 'https://argan.fun/api/mcp';
+            const DEFAULT_SYNC_URL = 'https://vs.argan.fun';
+            const VALID_CH = ['dev', 'beta', 'stable'];
+            const CH_PATHS = {
+                dev: '/projekty/argan/frontend/dev',
+                beta: '/projekty/argan/frontend/beta',
+                stable: '/projekty/argan/frontend',
+                backend: '/projekty/argan/backend (--allow-backend)',
+                sdk: '/projekty/argan/sdk (read-only)'
+            };
+            let abortCtrl = null;
+            let currentOpen = null; // { channel, path }
+
+            const $ = (id) => document.getElementById(id);
+            const cleanUrl = (v) => String(v || '').trim().replace(/\/+$/, '');
+
+            function parseJsonOrSse(raw) {
+                const txt = String(raw || '').trim();
+                if (!txt) return {};
+                try { return JSON.parse(txt); } catch (_) {
+                    for (const line of txt.split(/\r?\n/)) {
+                        if (line.startsWith('data:')) {
+                            const part = line.slice(5).trim();
+                            if (part && part !== '[DONE]') {
+                                try { return JSON.parse(part); } catch (__) {}
+                            }
+                        }
+                    }
+                    throw new Error('Neplatná JSON odpověď serveru: ' + txt.slice(0, 160));
+                }
+            }
+
+            function explainHttpError(status, msg) {
+                if (status === 401) return `HTTP 401: Neplatný nebo chybějící token (${msg})`;
+                if (status === 403) return `HTTP 403: Přístup zamítnut / Cloudflare (${msg})`;
+                if (status === 502 || status === 503 || status === 504) {
+                    return `HTTP ${status}: Sync server (vs.argan.fun) neběží. Přepni transport na „Argan Remote MCP“ (https://argan.fun/api/mcp), který je živý!`;
+                }
+                return `HTTP ${status}: ${msg}`;
+            }
+
+            function getConn() {
+                const mode = $('transport-mode').value;
+                const url = cleanUrl($('sync-url').value) || (mode === 'mcp' ? DEFAULT_MCP_URL : DEFAULT_SYNC_URL);
+                const tok = $('sync-tok').value.trim();
+                return { mode, url, tok };
+            }
+
+            async function mcpCall(url, tok, toolName, args) {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json, text/event-stream',
+                        'Authorization': `Bearer ${tok}`,
+                        'X-Argan-MCP-Token': tok,
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: Date.now(),
+                        method: 'tools/call',
+                        params: { name: toolName, arguments: args || {} },
+                    }),
+                });
+                const raw = await res.text();
+                const data = parseJsonOrSse(raw);
+                if (!res.ok) {
+                    const errMsg = (data && data.error && (data.error.message || JSON.stringify(data.error))) || raw.slice(0, 200);
+                    throw new Error(explainHttpError(res.status, errMsg));
+                }
+                if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+                const result = data.result || {};
+                const txt = result.content && result.content[0] && result.content[0].text;
+                if (result.isError) throw new Error(txt || 'MCP tool error');
+                if (!txt) return result;
+                try { return JSON.parse(txt); } catch (_) { return { text: txt }; }
+            }
+
+            async function syncJson(url, tok, path, method, body) {
+                const res = await fetch(`${url}${path}`, {
+                    method: method || 'GET',
+                    headers: Object.assign(
+                        { 'Authorization': `Bearer ${tok}` },
+                        body !== undefined ? { 'Content-Type': 'application/json' } : {}
+                    ),
+                    body: body !== undefined ? JSON.stringify(body) : undefined,
+                });
+                const raw = await res.text();
+                let data = {};
+                try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { error: raw.slice(0, 200) }; }
+                if (!res.ok) throw new Error(explainHttpError(res.status, data.error || data.message || raw.slice(0, 200)));
+                return data;
+            }
+
+            async function apiList(channel, subpath) {
+                const { mode, url, tok } = getConn();
+                if (!tok) throw new Error('Chybí Bearer / MCP token.');
+                if (mode === 'mcp') return mcpCall(url, tok, 'argan_list_files', { channel, subpath: subpath || '', recursive: false });
+                const qs = new URLSearchParams({ channel, subpath: subpath || '' });
+                return syncJson(url, tok, `/api/vsargan/list?${qs}`, 'GET');
+            }
+
+            async function apiRead(channel, relPath) {
+                const { mode, url, tok } = getConn();
+                if (!tok) throw new Error('Chybí Bearer / MCP token.');
+                if (mode === 'mcp') return mcpCall(url, tok, 'argan_read_file', { channel, rel_path: relPath });
+                const qs = new URLSearchParams({ channel, path: relPath });
+                return syncJson(url, tok, `/api/vsargan/read?${qs}`, 'GET');
+            }
+
+            async function apiWriteText(channel, relPath, content) {
+                const { mode, url, tok } = getConn();
+                if (!tok) throw new Error('Chybí Bearer / MCP token.');
+                if (mode === 'mcp') {
+                    if (!VALID_CH.includes(channel)) throw new Error(`Zápis do "${channel}" vyžaduje VSArgan Sync Server.`);
+                    return mcpCall(url, tok, 'argan_push_file', { channel, rel_path: relPath, content });
+                }
+                return syncJson(url, tok, '/api/vsargan/write', 'POST', { channel, path: relPath, content, encoding: 'utf-8' });
+            }
+
+            async function apiPromote(fromCh, toCh, relPath) {
+                const { mode, url, tok } = getConn();
+                if (!tok) throw new Error('Chybí Bearer / MCP token.');
+                if (mode === 'mcp') return mcpCall(url, tok, 'argan_promote_file', { from_channel: fromCh, to_channel: toCh, rel_path: relPath });
+                return syncJson(url, tok, '/api/vsargan/promote', 'POST', { from_channel: fromCh, to_channel: toCh, path: relPath });
+            }
+
+            function detectPortalChannel() {
+                const p = (location.pathname || '').toLowerCase();
+                if (p.startsWith('/dev/')) return 'dev';
+                if (p.startsWith('/beta/')) return 'beta';
+                return 'stable';
+            }
+
+            const portalCh = detectPortalChannel();
+            if (portalCh === 'beta' && $('nav-artifacts')) {
+                $('nav-artifacts').href = '/artifacts.html';
+            }
+            document.querySelectorAll('.ch-portal-links a[data-portal]').forEach(a => {
+                if (a.dataset.portal === portalCh) a.classList.add('here');
+            });
+
+            function renderCliSnippet(ch) {
+                const c = VALID_CH.includes(ch) ? ch : portalCh;
+                $('cli-snippet').textContent =
+`bash /home/mates/Projekty/vsargan/scripts/install-local.sh
+vsargan ide                                                   # spustí custom VSCodium (VSArgan Neon)
+vsargan channel ${c}                                           # nastaví aktivní kanál (${c})
+# Přímé připojení přes živý Argan Remote MCP (funguje hned):
+vsargan config init --mcp-url https://argan.fun/api/mcp --mcp-token "<MCP_TOKEN>"
+vsargan status --json
+vsargan ls ${c}
+# Až spustíš vsargan_sync_server.py (1 GiB resumable upload):
+vsargan config init --sync-url https://vs.argan.fun --token "<TOKEN>"
+vsargan upload ${c} ./archiv.zip uploads/archiv.zip`;
+            }
+
+            function setActiveChannel(ch, opts) {
+                opts = opts || {};
+                const isMain = VALID_CH.includes(ch);
+                document.body.setAttribute('data-channel', isMain ? ch : 'dev');
+                if (isMain) {
+                    document.querySelectorAll('.ch-btn').forEach(btn => {
+                        const on = btn.dataset.ch === ch;
+                        btn.classList.toggle('active', on);
+                        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+                    });
+                    if ($('up-channel').value !== ch) $('up-channel').value = ch;
+                    if ($('browse-channel').value !== ch) $('browse-channel').value = ch;
+                    try { localStorage.setItem('vsargan_channel', ch); } catch (_) {}
+                    if (!opts.skipUrl) {
+                        try {
+                            const u = new URL(location.href);
+                            u.searchParams.set('channel', ch);
+                            history.replaceState(null, '', u.pathname + u.search + u.hash);
+                        } catch (_) {}
+                    }
+                } else {
+                    document.querySelectorAll('.ch-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.setAttribute('aria-checked', 'false');
+                    });
+                }
+                $('ch-target-path').textContent = CH_PATHS[ch] || CH_PATHS.dev;
+                renderCliSnippet(isMain ? ch : $('up-channel').value);
+            }
+
+            $('transport-mode').addEventListener('change', () => {
+                const m = $('transport-mode').value;
+                $('sync-url').value = m === 'mcp' ? DEFAULT_MCP_URL : DEFAULT_SYNC_URL;
+                $('url-label').textContent = m === 'mcp' ? 'Argan Remote MCP URL' : 'VSArgan Sync API URL';
+                $('conn-status').textContent = m === 'mcp'
+                    ? 'Režim MCP: funguje hned proti https://argan.fun/api/mcp.'
+                    : 'Režim Sync Server: vyžaduje běžící vsargan_sync_server.py (jinak vrací 502).';
+            });
+
+            document.querySelectorAll('.ch-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setActiveChannel(btn.dataset.ch);
+                    if ($('sync-tok').value.trim()) loadFileList();
+                });
+            });
+            $('up-channel').addEventListener('change', () => setActiveChannel($('up-channel').value));
+            $('browse-channel').addEventListener('change', () => {
+                $('browse-subpath').value = '';
+                const v = $('browse-channel').value;
+                if (VALID_CH.includes(v)) setActiveChannel(v);
+                if ($('sync-tok').value.trim()) loadFileList();
+            });
+
+            const params = new URLSearchParams(location.search);
+            const qCh = (params.get('channel') || '').toLowerCase();
+            let savedCh = '';
+            try { savedCh = (localStorage.getItem('vsargan_channel') || '').toLowerCase(); } catch (_) {}
+            const initialCh = VALID_CH.includes(qCh) ? qCh : (VALID_CH.includes(savedCh) ? savedCh : portalCh);
+            setActiveChannel(initialCh, { skipUrl: !VALID_CH.includes(qCh) });
+
+            async function loadFileList() {
+                const ch = $('browse-channel').value;
+                const sub = $('browse-subpath').value.trim().replace(/^\/+|\/+$/g, '');
+                const listEl = $('file-list');
+                $('browse-status').textContent = `Načítám ${ch}/${sub}…`;
+                $('browse-status').style.color = '#00f0ff';
+                try {
+                    const data = await apiList(ch, sub);
+                    const entries = (data && data.entries) || [];
+                    listEl.innerHTML = '';
+                    if (sub) {
+                        const up = document.createElement('button');
+                        up.type = 'button';
+                        up.className = 'file-row';
+                        up.textContent = '⬆ .. (zpět)';
+                        up.onclick = () => {
+                            const parts = sub.split('/');
+                            parts.pop();
+                            $('browse-subpath').value = parts.join('/');
+                            loadFileList();
+                        };
+                        listEl.appendChild(up);
+                    }
+                    if (!entries.length) {
+                        const empty = document.createElement('div');
+                        empty.style.cssText = 'padding:0.6rem;color:#7f94b5;';
+                        empty.textContent = '(prázdná složka)';
+                        listEl.appendChild(empty);
+                    }
+                    entries.sort((a, b) => (a.type === b.type ? a.path.localeCompare(b.path) : (a.type === 'dir' ? -1 : 1)));
+                    for (const ent of entries) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'file-row';
+                        const name = ent.path.split('/').pop();
+                        const left = document.createElement('span');
+                        left.textContent = (ent.type === 'dir' ? '📁 ' : '📄 ') + name;
+                        const right = document.createElement('span');
+                        right.className = 'file-size';
+                        right.textContent = ent.type === 'dir' ? 'dir' : `${((ent.size || 0) / 1024).toFixed((ent.size || 0) > 1024 ? 1 : 0)} KB`;
+                        btn.appendChild(left);
+                        btn.appendChild(right);
+                        btn.onclick = async () => {
+                            if (ent.type === 'dir') {
+                                $('browse-subpath').value = ent.path;
+                                loadFileList();
+                            } else {
+                                listEl.querySelectorAll('.file-row').forEach(r => r.classList.remove('active'));
+                                btn.classList.add('active');
+                                await openRemoteFile(ch, ent.path);
+                            }
+                        };
+                        listEl.appendChild(btn);
+                    }
+                    $('browse-status').textContent = `✅ Načteno ${entries.length} položek z ${ch}/${sub}`;
+                    $('browse-status').style.color = '#39ff14';
+                } catch (e) {
+                    $('browse-status').textContent = '❌ ' + (e.message || e);
+                    $('browse-status').style.color = '#ff007f';
+                }
+            }
+
+            async function openRemoteFile(ch, relPath) {
+                $('browse-status').textContent = `Stahuji ${ch}/${relPath}…`;
+                $('browse-status').style.color = '#00f0ff';
+                try {
+                    const res = await apiRead(ch, relPath);
+                    if (res.encoding === 'base64') {
+                        $('editor-path').textContent = `${ch}/${relPath} (binární, base64)`;
+                        $('editor-text').value = '(binární soubor — pro úpravu použij lokální CLI/upload)';
+                        $('btn-save-file').disabled = true;
+                    } else {
+                        currentOpen = { channel: ch, path: relPath };
+                        $('editor-path').textContent = `${ch}/${relPath} (${res.bytes ?? (res.content || '').length} B)`;
+                        $('editor-text').value = res.content || '';
+                        const writable = VALID_CH.includes(ch) || $('transport-mode').value === 'sync';
+                        $('btn-save-file').disabled = !writable;
+                        $('btn-promote-beta').disabled = !VALID_CH.includes(ch) || ch === 'beta';
+                        $('btn-promote-stable').disabled = !VALID_CH.includes(ch) || ch === 'stable';
+                    }
+                    $('browse-status').textContent = `✅ Načteno ${ch}/${relPath}`;
+                    $('browse-status').style.color = '#39ff14';
+                } catch (e) {
+                    $('browse-status').textContent = '❌ ' + (e.message || e);
+                    $('browse-status').style.color = '#ff007f';
+                }
+            }
+
+            $('btn-fetch-list').addEventListener('click', loadFileList);
+
+            $('btn-save-file').addEventListener('click', async () => {
+                if (!currentOpen) return;
+                const { channel, path } = currentOpen;
+                if (channel === 'stable' && !confirm(`Opravdu přepsat produkční soubor STABLE "${path}"?`)) return;
+                $('browse-status').textContent = `Ukládám ${channel}/${path}…`;
+                try {
+                    await apiWriteText(channel, path, $('editor-text').value);
+                    $('browse-status').textContent = `✅ Uloženo ${channel}/${path}`;
+                    $('browse-status').style.color = '#39ff14';
+                    loadFileList();
+                } catch (e) {
+                    $('browse-status').textContent = '❌ ' + (e.message || e);
+                    $('browse-status').style.color = '#ff007f';
+                }
+            });
+
+            async function doPromote(toCh) {
+                if (!currentOpen) return;
+                if (toCh === 'stable' && !confirm(`Opravdu povýšit ${currentOpen.channel}/${currentOpen.path} do STABLE?`)) return;
+                try {
+                    await apiPromote(currentOpen.channel, toCh, currentOpen.path);
+                    $('browse-status').textContent = `✅ Promoted ${currentOpen.channel}/${currentOpen.path} → ${toCh}`;
+                    $('browse-status').style.color = '#39ff14';
+                } catch (e) {
+                    $('browse-status').textContent = '❌ ' + (e.message || e);
+                    $('browse-status').style.color = '#ff007f';
+                }
+            }
+            $('btn-promote-beta').addEventListener('click', () => doPromote('beta'));
+            $('btn-promote-stable').addEventListener('click', () => doPromote('stable'));
+
+            $('btn-test').addEventListener('click', async () => {
+                const { mode, url, tok } = getConn();
+                if (!url || !tok) {
+                    $('conn-status').textContent = 'Vyplň URL i Bearer / MCP token.';
+                    $('conn-status').style.color = '#ffbe0b';
+                    return;
+                }
+                $('conn-status').textContent = 'Ověřuji spojení…';
+                $('conn-status').style.color = '#00f0ff';
+                try {
+                    if (mode === 'mcp') {
+                        const ch = $('browse-channel').value;
+                        const d = await mcpCall(url, tok, 'argan_list_files', { channel: ch, subpath: '', recursive: false });
+                        $('conn-pill').textContent = `● MCP ONLINE (${d.count ?? (d.entries || []).length} položek)`;
+                        $('conn-pill').style.borderColor = '#39ff14';
+                        $('conn-pill').style.color = '#39ff14';
+                        $('conn-status').textContent = `✅ Připojeno přes Argan Remote MCP (${url}) · kanál ${ch} načten.`;
+                        $('conn-status').style.color = '#39ff14';
+                        loadFileList();
+                    } else {
+                        const d = await syncJson(url, tok, '/api/vsargan/status', 'GET');
+                        $('conn-pill').textContent = `● SYNC ONLINE (${(d.max_upload_bytes / (1024 ** 3)).toFixed(2)} GiB)`;
+                        $('conn-pill').style.borderColor = '#39ff14';
+                        $('conn-pill').style.color = '#39ff14';
+                        $('conn-status').textContent = `✅ Připojeno: ${d.service} v${d.version} · backend write=${d.allow_backend_write}`;
+                        $('conn-status').style.color = '#39ff14';
+                        loadFileList();
+                    }
+                } catch (e) {
+                    $('conn-pill').textContent = '● CHYBA';
+                    $('conn-pill').style.borderColor = '#ff007f';
+                    $('conn-pill').style.color = '#ff7ec0';
+                    $('conn-status').textContent = '❌ ' + (e.message || e);
+                    $('conn-status').style.color = '#ff007f';
+                }
+            });
+
+            $('btn-open-ide').addEventListener('click', () => {
+                const u = cleanUrl($('web-ide-url').value || DEFAULT_SYNC_URL);
+                if (u) window.open(u, '_blank', 'noopener,noreferrer');
+            });
+            $('btn-embed-ide').addEventListener('click', () => {
+                const u = cleanUrl($('web-ide-url').value || DEFAULT_SYNC_URL);
+                if (!u) return;
+                $('ide-frame').src = u;
+                $('ide-frame-wrap').style.display = 'block';
+            });
+            $('btn-cancel').addEventListener('click', () => { if (abortCtrl) abortCtrl.abort(); });
+
+            $('up-file').addEventListener('change', () => {
+                const f = $('up-file').files && $('up-file').files[0];
+                if (!f) return;
+                if (f.size > MAX_BYTES) {
+                    $('up-status').textContent = `❌ Soubor přesahuje limit 1 GiB (${f.size} B > ${MAX_BYTES} B)!`;
+                    $('up-status').style.color = '#ff007f';
+                } else {
+                    $('up-path').value = 'uploads/' + f.name;
+                    $('up-status').textContent = `Vybrán ${f.name} (${(f.size / 1048576).toFixed(2)} MiB).`;
+                    $('up-status').style.color = '#00f0ff';
+                }
+            });
+
+            async function sha256Hex(buf) {
+                const digest = await crypto.subtle.digest('SHA-256', buf);
+                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            $('btn-upload').addEventListener('click', async () => {
+                const { mode, url: base, tok } = getConn();
+                const file = $('up-file').files && $('up-file').files[0];
+                const channel = $('up-channel').value;
+                const relPath = $('up-path').value.trim();
+                if (!base || !tok || !file || !relPath) {
+                    $('up-status').textContent = 'Vyplň token, cestu a vyber soubor.';
+                    return;
+                }
+                if (file.size > MAX_BYTES) {
+                    $('up-status').textContent = '❌ Soubor je větší než 1 GiB (1 073 741 824 B).';
+                    return;
+                }
+                if (channel === 'stable' && !confirm(`Opravdu nahrát "${relPath}" přímo do produkčního kanálu STABLE?`)) return;
+
+                if (mode === 'mcp') {
+                    if (!VALID_CH.includes(channel)) {
+                        $('up-status').textContent = '❌ Zápis do backend vyžaduje VSArgan Sync Server.';
+                        return;
+                    }
+                    if (file.size > 12 * 1024 * 1024) {
+                        $('up-status').textContent = '❌ Soubor >12 MiB vyžaduje VSArgan Sync Server (1 GiB chunkovaný upload).';
+                        return;
+                    }
+                    $('btn-upload').disabled = true;
+                    $('up-bar').style.width = '40%';
+                    try {
+                        const ab = await file.arrayBuffer();
+                        const bytes = new Uint8Array(ab);
+                        let bin = '';
+                        for (let i = 0; i < bytes.length; i += 0x8000) {
+                            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                        }
+                        await mcpCall(base, tok, 'argan_push_file', { channel, rel_path: relPath, content_b64: btoa(bin) });
+                        $('up-bar').style.width = '100%';
+                        $('up-status').textContent = `✅ Nahráno přes MCP: ${channel}/${relPath} (${(file.size / 1048576).toFixed(2)} MiB)`;
+                        $('up-status').style.color = '#39ff14';
+                        loadFileList();
+                    } catch (e) {
+                        $('up-status').textContent = '❌ ' + (e.message || e);
+                        $('up-status').style.color = '#ff007f';
+                    } finally {
+                        $('btn-upload').disabled = false;
+                    }
+                    return;
+                }
+
+                abortCtrl = new AbortController();
+                $('btn-cancel').disabled = false;
+                $('btn-upload').disabled = true;
+                $('up-bar').style.width = '0%';
+                const auth = { Authorization: `Bearer ${tok}` };
+
+                try {
+                    const initRes = await fetch(`${base}/api/vsargan/upload/init`, {
+                        method: 'POST',
+                        headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
+                        body: JSON.stringify({ channel, path: relPath, size: file.size, chunk_size: CHUNK_BYTES }),
+                        signal: abortCtrl.signal,
+                    });
+                    const init = await initRes.json();
+                    if (!initRes.ok) throw new Error(explainHttpError(initRes.status, init.error || ''));
+                    const uid = init.upload_id;
+                    const csize = init.chunk_size || CHUNK_BYTES;
+                    const total = init.total_chunks;
+                    const received = new Set(init.received_chunks || []);
+                    const t0 = performance.now();
+                    let sent = 0;
+
+                    for (let i = 0; i < total; i++) {
+                        const slice = file.slice(i * csize, Math.min(file.size, (i + 1) * csize));
+                        if (received.has(i)) { sent += slice.size; continue; }
+                        const ab = await slice.arrayBuffer();
+                        const cSha = await sha256Hex(ab);
+                        const r = await fetch(`${base}/api/vsargan/upload/${uid}/chunk/${i}`, {
+                            method: 'PUT',
+                            headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'X-Chunk-Sha256': cSha }, auth),
+                            body: ab,
+                            signal: abortCtrl.signal,
+                        });
+                        const rd = await r.json();
+                        if (!r.ok) throw new Error(explainHttpError(r.status, rd.error || ''));
+                        sent += ab.byteLength;
+                        const pct = Math.min(100, (sent / Math.max(1, file.size)) * 100);
+                        const mbps = (sent / 1048576) / Math.max(0.05, (performance.now() - t0) / 1000);
+                        $('up-bar').style.width = `${pct.toFixed(1)}%`;
+                        $('up-status').textContent = `⏳ Chunk ${i + 1}/${total} (${pct.toFixed(1)}% · ${mbps.toFixed(1)} MB/s)`;
+                    }
+
+                    const compRes = await fetch(`${base}/api/vsargan/upload/${uid}/complete`, {
+                        method: 'POST',
+                        headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
+                        body: JSON.stringify({}),
+                        signal: abortCtrl.signal,
+                    });
+                    const comp = await compRes.json();
+                    if (!compRes.ok) throw new Error(explainHttpError(compRes.status, comp.error || ''));
+                    $('up-bar').style.width = '100%';
+                    $('up-status').textContent = `✅ Hotovo: ${comp.channel}/${comp.path} (${(comp.bytes / 1048576).toFixed(2)} MiB · SHA-256: ${comp.sha256.slice(0, 16)}…)`;
+                    $('up-status').style.color = '#39ff14';
+                    loadFileList();
+                } catch (e) {
+                    $('up-status').textContent = '❌ ' + (e.message || e);
+                    $('up-status').style.color = '#ff007f';
+                } finally {
+                    $('btn-cancel').disabled = true;
+                    $('btn-upload').disabled = false;
+                    abortCtrl = null;
+                }
+            });
+
+            // ==========================================================
+            // Artefakt — Upload složky & auto-map (HTML / CSS / JS)
+            // ==========================================================
+            const ART_ALLOWED_EXT = ['.html', '.htm', '.css', '.js', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.json'];
+            let artMapFiles = []; // [{ relPath, ext, file }]
+            let artMapEntry = '';
+            let artMapThumb = '';
+
+            function artSlugify(s) {
+                return String(s || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 48) || 'artefakt';
+            }
+
+            function artExt(p) {
+                const l = String(p || '').toLowerCase();
+                const i = l.lastIndexOf('.');
+                return i >= 0 ? l.slice(i) : '';
+            }
+
+            function artIsText(ext) {
+                return ['.html', '.htm', '.css', '.js', '.svg', '.json'].includes(ext);
+            }
+
+            function artPickEntry(files) {
+                const htmls = files.filter(f => f.ext === '.html' || f.ext === '.htm');
+                if (!htmls.length) return '';
+                const depth = (p) => p.split('/').length;
+                const sorted = htmls.slice().sort((a, b) => (depth(a.relPath) - depth(b.relPath)) || a.relPath.localeCompare(b.relPath));
+                const base = (p) => p.split('/').pop().toLowerCase();
+                return (
+                    sorted.find(f => base(f.relPath) === 'index.html')?.relPath ||
+                    sorted.find(f => base(f.relPath) === 'index.htm')?.relPath ||
+                    sorted[0].relPath
+                );
+            }
+
+            function artPickThumb(files) {
+                const imgs = files.filter(f => ['.svg', '.png', '.jpg', '.jpeg', '.webp'].includes(f.ext));
+                if (!imgs.length) return '';
+                return (
+                    imgs.find(f => /^thumb\./i.test(f.relPath))?.relPath ||
+                    imgs.find(f => /thumb|preview|cover/i.test(f.relPath))?.relPath ||
+                    imgs[0].relPath
+                );
+            }
+
+            function artRenderPreview() {
+                const prev = $('art-map-preview');
+                const btnUp = $('btn-art-map-upload');
+                const btnClr = $('btn-art-map-clear');
+                if (!artMapFiles.length) {
+                    prev.style.display = 'none';
+                    prev.innerHTML = '';
+                    btnUp.disabled = true;
+                    btnClr.disabled = true;
+                    return;
+                }
+                const slug = artSlugify($('art-map-slug').value || 'artefakt');
+                prev.style.display = 'block';
+                prev.innerHTML = '';
+                artMapFiles.forEach(f => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex;justify-content:space-between;gap:0.6rem;padding:0.2rem 0.35rem;border-bottom:1px solid rgba(255,255,255,0.06);';
+                    const tag = f.relPath === artMapEntry ? ' [ENTRY]' : (f.relPath === artMapThumb ? ' [THUMB]' : '');
+                    const left = document.createElement('span');
+                    left.style.color = f.relPath === artMapEntry ? '#00f0ff' : (f.relPath === artMapThumb ? '#39ff14' : '#dce7fa');
+                    left.textContent = `artefakty/${slug}/${f.relPath}${tag}`;
+                    const right = document.createElement('span');
+                    right.style.color = '#7f94b5';
+                    right.textContent = `${(f.file.size / 1024).toFixed(f.file.size > 1024 ? 1 : 0)} KB`;
+                    row.appendChild(left);
+                    row.appendChild(right);
+                    prev.appendChild(row);
+                });
+                btnUp.disabled = false;
+                btnClr.disabled = false;
+            }
+
+            async function artHandleRawItems(rawItems) {
+                const items = (rawItems || []).filter(x => x && x.file);
+                if (!items.length) return;
+                const split = items.map(x => String(x.rawPath || x.file.name).replace(/\\/g, '/').replace(/^\/+/, '').split('/').filter(Boolean));
+                const first = split[0][0];
+                const allNested = split.every(p => p.length > 1) && split.every(p => p[0] === first);
+                const folderName = allNested ? first : '';
+                const mapped = [];
+                let ignoredCount = 0;
+
+                items.forEach((it, idx) => {
+                    const relPath = (allNested ? split[idx].slice(1) : split[idx]).join('/');
+                    const ext = artExt(relPath);
+                    if (!ART_ALLOWED_EXT.includes(ext) || !relPath) { ignoredCount++; return; }
+                    mapped.push({ relPath, ext, file: it.file });
+                });
+
+                if (!mapped.length) {
+                    $('art-map-status').textContent = '❌ V nahrané složce nejsou žádné podporované soubory (.html/.css/.js/.svg/.png).';
+                    $('art-map-status').style.color = '#ff007f';
+                    return;
+                }
+
+                artMapFiles = mapped;
+                artMapEntry = artPickEntry(mapped);
+                artMapThumb = artPickThumb(mapped);
+
+                if (!$('art-map-slug').value.trim()) {
+                    $('art-map-slug').value = artSlugify(folderName || (artMapEntry || mapped[0].relPath).replace(/\.[^.]+$/, ''));
+                }
+                if (artMapEntry) {
+                    const entryObj = mapped.find(f => f.relPath === artMapEntry);
+                    if (entryObj && !$('art-map-title').value.trim()) {
+                        try {
+                            const txt = await entryObj.file.text();
+                            const tm = txt.match(/<title[^>]*>([^<]{2,120})<\/title>/i);
+                            if (tm) $('art-map-title').value = tm[1].trim();
+                        } catch (_) {}
+                    }
+                }
+                if (!$('art-map-title').value.trim()) {
+                    $('art-map-title').value = folderName || $('art-map-slug').value;
+                }
+                const cntHtml = mapped.filter(f => f.ext === '.html' || f.ext === '.htm').length;
+                const cntCss = mapped.filter(f => f.ext === '.css').length;
+                const cntJs = mapped.filter(f => f.ext === '.js').length;
+                $('art-map-drop-lbl').textContent = `✅ ${folderName || 'Vybráno'}: ${mapped.length} souborů (${cntHtml} HTML · ${cntCss} CSS · ${cntJs} JS)${ignoredCount ? ` · ignorováno ${ignoredCount}` : ''}`;
+                $('art-map-status').textContent = `Auto-map připraven: entry=${artMapEntry || '(chybí HTML)'}${artMapThumb ? ` · thumb=${artMapThumb}` : ''}`;
+                $('art-map-status').style.color = '#39ff14';
+                artRenderPreview();
+            }
+
+            async function artCollectDrop(dt) {
+                const dtItems = dt?.items;
+                if (dtItems && dtItems.length && typeof dtItems[0].webkitGetAsEntry === 'function') {
+                    const entries = [];
+                    for (const it of dtItems) {
+                        const ent = it.webkitGetAsEntry();
+                        if (ent) entries.push(ent);
+                    }
+                    if (entries.length) {
+                        const out = [];
+                        const walk = async (entry, prefix) => {
+                            if (entry.isFile) {
+                                const file = await new Promise((res, rej) => entry.file(res, rej));
+                                out.push({ rawPath: prefix + entry.name, file });
+                            } else if (entry.isDirectory) {
+                                const reader = entry.createReader();
+                                const readAll = () => new Promise((res, rej) => {
+                                    const acc = [];
+                                    const next = () => reader.readEntries(b => { if (!b.length) res(acc); else { acc.push(...b); next(); } }, rej);
+                                    next();
+                                });
+                                const children = await readAll();
+                                for (const ch of children) await walk(ch, `${prefix}${entry.name}/`);
+                            }
+                        };
+                        for (const e of entries) await walk(e, '');
+                        return out;
+                    }
+                }
+                return Array.from(dt?.files || []).map(file => ({ rawPath: file.webkitRelativePath || file.name, file }));
+            }
+
+            async function artPushBinary(channel, relPath, file) {
+                const { mode, url, tok } = getConn();
+                if (!tok) throw new Error('Chybí Bearer / MCP token.');
+                const ab = await file.arrayBuffer();
+                const bytes = new Uint8Array(ab);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i += 0x8000) {
+                    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                }
+                const b64 = btoa(bin);
+                if (mode === 'mcp') {
+                    return mcpCall(url, tok, 'argan_push_file', { channel, rel_path: relPath, content_b64: b64 });
+                }
+                return syncJson(url, tok, '/api/vsargan/write', 'POST', { channel, path: relPath, content: b64, encoding: 'base64' });
+            }
+
+            $('btn-art-map-pick').addEventListener('click', () => $('art-map-folder-inp').click());
+            $('art-map-drop').addEventListener('click', () => $('art-map-folder-inp').click());
+            $('art-map-folder-inp').addEventListener('change', () => {
+                const arr = Array.from($('art-map-folder-inp').files || []).map(file => ({ rawPath: file.webkitRelativePath || file.name, file }));
+                artHandleRawItems(arr);
+                $('art-map-folder-inp').value = '';
+            });
+            $('art-map-drop').addEventListener('dragover', e => { e.preventDefault(); $('art-map-drop').style.borderColor = '#39ff14'; });
+            $('art-map-drop').addEventListener('dragleave', () => { $('art-map-drop').style.borderColor = 'rgba(0,240,255,0.42)'; });
+            $('art-map-drop').addEventListener('drop', async e => {
+                e.preventDefault();
+                $('art-map-drop').style.borderColor = 'rgba(0,240,255,0.42)';
+                const items = await artCollectDrop(e.dataTransfer);
+                artHandleRawItems(items);
+            });
+            $('art-map-slug').addEventListener('input', artRenderPreview);
+            $('btn-art-map-clear').addEventListener('click', () => {
+                artMapFiles = [];
+                artMapEntry = '';
+                artMapThumb = '';
+                $('art-map-drop-lbl').textContent = '📁 Přetáhni složku artefaktu sem nebo klikni pro výběr složky';
+                $('art-map-bar').style.width = '0%';
+                $('art-map-status').textContent = 'Vyčištěno.';
+                $('art-map-status').style.color = '#ffbe0b';
+                artRenderPreview();
+            });
+
+            $('btn-art-map-upload').addEventListener('click', async () => {
+                const { tok } = getConn();
+                if (!tok) {
+                    $('art-map-status').textContent = '❌ Nejprve zadej Bearer / MCP token nahoře.';
+                    $('art-map-status').style.color = '#ff007f';
+                    return;
+                }
+                if (!artMapFiles.length) return;
+                const ch = $('up-channel').value;
+                if (!VALID_CH.includes(ch)) {
+                    $('art-map-status').textContent = '❌ Artefakty lze mapovat jen do dev / beta / stable.';
+                    $('art-map-status').style.color = '#ff007f';
+                    return;
+                }
+                const slug = artSlugify($('art-map-slug').value || 'artefakt');
+                const title = ($('art-map-title').value || slug).trim();
+                const desc = ($('art-map-desc').value || `Interaktivní artefakt ${title} nahraný přes VSArgan.`).trim();
+                const tags = ($('art-map-tags').value || 'html, css, js').split(',').map(t => t.trim()).filter(Boolean).slice(0, 8);
+                if (ch === 'stable' && !confirm(`Opravdu nahrát artefakt "${slug}" (${artMapFiles.length} souborů) přímo do produkčního STABLE?`)) return;
+
+                $('btn-art-map-upload').disabled = true;
+                $('art-map-bar').style.width = '0%';
+                try {
+                    for (let i = 0; i < artMapFiles.length; i++) {
+                        const f = artMapFiles[i];
+                        const dest = `artefakty/${slug}/${f.relPath}`;
+                        $('art-map-status').textContent = `⏳ Nahrávám ${i + 1}/${artMapFiles.length}: ${ch}/${dest}`;
+                        $('art-map-status').style.color = '#00f0ff';
+                        if (artIsText(f.ext)) {
+                            const txt = await f.file.text();
+                            await apiWriteText(ch, dest, txt);
+                        } else {
+                            await artPushBinary(ch, dest, f.file);
+                        }
+                        $('art-map-bar').style.width = `${(((i + 1) / (artMapFiles.length + 1)) * 100).toFixed(1)}%`;
+                    }
+
+                    // Auto-register / update artefakty/index.json
+                    let manifest = [];
+                    try {
+                        const existing = await apiRead(ch, 'artefakty/index.json');
+                        const parsed = JSON.parse(existing.content || '[]');
+                        if (Array.isArray(parsed)) manifest = parsed;
+                    } catch (_) {}
+                    const nowIso = new Date().toISOString();
+                    const entryObj = {
+                        slug,
+                        title,
+                        description: desc,
+                        author: 'arga(n)',
+                        source: 'argan',
+                        tags,
+                        featured: false,
+                        status: 'approved',
+                        entry_url: `artefakty/${slug}/${artMapEntry || 'index.html'}`,
+                        thumb_url: artMapThumb ? `artefakty/${slug}/${artMapThumb}` : '',
+                        created_at: nowIso,
+                        updated_at: nowIso,
+                        version: '1.0.0',
+                        security_status: 'verified',
+                        sandbox_mode: 'allow-scripts',
+                    };
+                    const idx = manifest.findIndex(x => x && x.slug === slug);
+                    if (idx >= 0) {
+                        entryObj.created_at = manifest[idx].created_at || nowIso;
+                        entryObj.featured = Boolean(manifest[idx].featured);
+                        manifest[idx] = entryObj;
+                    } else {
+                        manifest.push(entryObj);
+                    }
+                    await apiWriteText(ch, 'artefakty/index.json', JSON.stringify(manifest, null, 2) + '\n');
+                    $('art-map-bar').style.width = '100%';
+                    $('art-map-status').textContent = `✅ Hotovo! Nahráno ${artMapFiles.length} souborů do ${ch}/artefakty/${slug}/ a zapsáno do artefakty/index.json.`;
+                    $('art-map-status').style.color = '#39ff14';
+                    loadFileList();
+                } catch (e) {
+                    $('art-map-status').textContent = '❌ ' + (e.message || e);
+                    $('art-map-status').style.color = '#ff007f';
+                } finally {
+                    $('btn-art-map-upload').disabled = false;
+                }
+            });
+        })();
+    </script>
+    <script src="js/argan-i18n.js?v=20261125u"></script>
+    <script src="js/argan-cookies.js?v=20261125u"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[
+  { "key": "ctrl+alt+s", "command": "vsargan.pushActiveFile", "when": "editorTextFocus" },
+  { "key": "ctrl+alt+u", "command": "vsargan.uploadLargeFile" },
+  { "key": "ctrl+alt+p", "command": "vsargan.promoteActiveFile", "when": "editorTextFocus" },
+  { "key": "ctrl+alt+r", "command": "vsargan.reloadBackend" },
+  { "key": "ctrl+alt+e", "command": "workbench.view.extension.vsargan-explorer" }
+]

@@ -1,0 +1,14 @@
+{
+  "name": "argan-dev",
+  "version": "1.0.0",
+  "description": "Argan Portal SDK, WebAssembly/Client-Side Game Builder, and DEV Ops plugin for Gemini CLI & Antigravity (AGY).",
+  "author": {
+    "name": "Argan Studio",
+    "url": "https://argan.fun"
+  },
+  "homepage": "https://argan.fun/dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://argan.fun/dev/gitgan.html"
+  }
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.git/
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.key
+.env
+venv/
+.DS_Store
+*.bak
+.vsargan_tmp/

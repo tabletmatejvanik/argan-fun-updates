@@ -1,0 +1,13 @@
+{
+  "id": "subway-surfers",
+  "name": "Subway Surfers: Argan Metro",
+  "runtime": "html5",
+  "section": "normal",
+  "theme": "3D Endless Runner",
+  "category": "Akční Runner",
+  "rating": 5.0,
+  "type": "free",
+  "thumbnail": "hry/subway-surfers/nahled.svg",
+  "author": "arga(n) DEV",
+  "description": "Plnohodnotný 3D Subway Surfers klon v Three.js s detailními PBR texturami a 3D modely! Běhej po kolejích a střechách vlaků, utíkej revizorovi a psovi, sbírej mince, Jetpack, Super Tenisky, Magnet, Hoverboardy, mise a vylepšení."
+}

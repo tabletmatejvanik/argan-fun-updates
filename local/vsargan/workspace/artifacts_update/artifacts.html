@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <script src="js/argan-ui-fx.js?v=20261224fx"></script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arga(n) | Artefakty — SŽ D1 Neon &amp; Komunitní HTML</title>
+    <meta name="description" content="Interaktivní HTML5 artefakty na argan.fun: Argan Made (SŽ D1 Neon simulátor), User Made komunitní výtvory a bezpečné Nahrát / Publish v sandboxu.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#00f0ff">
+    <link rel="canonical" href="https://argan.fun/artifacts.html">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261223">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261223">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261223">
+    <link rel="shortcut icon" href="/favicon.ico?v=20261223">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261223">
+    <link rel="manifest" href="/site.webmanifest?v=20261223">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/argan-artifacts.css?v=20261226am1">
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-top">
+            <a href="index.html" class="logo">arga(n)</a>
+            <div class="sidebar-user" id="sidebar-user-mobile-slot" onclick="window.location.href='account.html'" style="display:none;"></div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="artifacts.html" class="active">💎 Artefakty</a>
+            <a href="scroll.html">Scroll Games</a>
+            <a href="edu.html">Edu</a>
+            <a href="social.html">📱 Social</a>
+            <a href="forum.html">💬 Fórum</a>
+            <a href="highscores.html">Highscores</a>
+            <a href="tools.html">🛠️ Zábavné nástroje</a>
+            <a href="gitgan.html">🐙 GitGan</a>
+            <a href="vsargan.html">⚡ VSArgan</a>
+            <a href="account.html">Account</a>
+            <a href="settings.html">Settings</a>
+            <a href="profile.html">My Profile</a>
+            <a href="contact.html">📞 Kontakt</a>
+            <a href="admin.html" id="nav-admin-link" style="display:none;color:#ffbe0b;">🔐 Admin Kódy</a>
+        </div>
+        <div class="sidebar-user" id="sidebar-user-box" onclick="window.location.href='account.html'">
+            <div style="color:#888;" id="sb-status-label">Nepřihlášen</div>
+            <div class="user-name" id="sb-username">Přihlásit se ➔</div>
+            <span class="user-tier" id="sb-tier">FREE</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="title-wrap">
+                <h1 class="header-title">💎 <span>Artefakty</span></h1>
+                <p class="header-lead">Interaktivní webové výukové aplikace, simulátory a bezpečně sandboxované HTML experimenty od týmu arga(n) i komunity.</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="api-status-pill" id="api-status-pill">● KONTROLUJI API</span>
+            </div>
+        </div>
+
+        <div class="fallback-notice" id="fallback-notice">
+            <strong>ℹ️ Režim čekající na backend endpointy (<code>/api/artifacts</code>):</strong>
+            Oficiální artefakt <b>SŽ D1 Neon</b> běží plně živě. Nahrané komunitní soubory se do nasazení připraveného patche do <code>backend/app.py</code> ukládají bezpečně lokálně v tomto prohlížeči (IndexedDB, přežijí reload) a spouštějí se přísně v izolovaném <code>&lt;iframe sandbox="allow-scripts"&gt;</code> bez <code>allow-same-origin</code>.
+        </div>
+
+        <!-- Apple-style rounded 3-tab segmented control (always visible) -->
+        <div class="apple-tabs-wrap">
+            <div class="apple-tabs" id="apple-tabs" role="tablist" aria-label="Sekce artefaktů" data-active="argan">
+                <div class="apple-tab-indicator" id="apple-tab-indicator" aria-hidden="true"></div>
+                <button type="button" class="apple-tab active" role="tab" aria-selected="true" data-tab="argan" id="tab-argan">
+                    <span class="tab-ico">⚡</span>
+                    <span class="tab-label">Argan Made</span>
+                    <span class="tab-count" id="cnt-argan">1</span>
+                </button>
+                <button type="button" class="apple-tab" role="tab" aria-selected="false" data-tab="user" id="tab-user">
+                    <span class="tab-ico">🧬</span>
+                    <span class="tab-label">User Made</span>
+                    <span class="tab-count" id="cnt-user">0</span>
+                </button>
+                <button type="button" class="apple-tab" role="tab" aria-selected="false" data-tab="publish" id="tab-publish">
+                    <span class="tab-ico">＋</span>
+                    <span class="tab-label">Nahrát / Publish</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Browse panel (Argan Made & User Made) -->
+        <section id="browse-panel" role="tabpanel" aria-labelledby="tab-argan">
+            <div class="catalog-toolbar">
+                <div class="tag-pills" id="tag-pills">
+                    <button type="button" class="cat-pill active" data-tag="ALL">🌐 Všechny tagy</button>
+                </div>
+                <div class="catalog-search-sort">
+                    <input type="search" id="art-search" class="catalog-input" placeholder="🔍 Hledat název, tag nebo autora...">
+                    <select id="art-sort" class="catalog-select" aria-label="Řazení artefaktů">
+                        <option value="newest">🕒 Nejnovější (SŽ D1 první)</option>
+                        <option value="title_asc">🔤 Název A–Z</option>
+                        <option value="title_desc">🔤 Název Z–A</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="artifacts-grid" id="artifacts-grid"></div>
+            <div class="empty-state" id="empty-state"></div>
+        </section>
+
+        <!-- Inline Publish panel (Nahrát / Publish tab) -->
+        <section id="publish-panel" class="publish-panel" role="tabpanel" aria-labelledby="tab-publish" hidden>
+            <div class="publish-card">
+                <div class="publish-head">
+                    <div>
+                        <h2 id="publish-heading">🚀 Nahrát / Publish artefakt (HTML, CSS, JS)</h2>
+                        <p class="publish-sub">Nahraj jednotlivé <code>*.html</code>, <code>*.css</code>, <code>*.js</code> soubory nebo <b>celou složku</b> (max. 4 MB celkem). Systém soubory automaticky <b>namapuje</b> (propojí CSS &amp; JS do vstupního HTML), provede statickou bezpečnostní kontrolu a artefakt poběží izolovaně v <code>&lt;iframe sandbox="allow-scripts"&gt;</code> bez <code>allow-same-origin</code>.</p>
+                    </div>
+                </div>
+                <div class="edit-banner" id="edit-banner" hidden>
+                    <span>✏️ Režim úpravy / přepsání: <b id="edit-banner-name"></b> (nový soubor je volitelný)</span>
+                    <button type="button" class="viewer-btn pill-btn" id="edit-cancel-btn">✕ Zrušit úpravu</button>
+                </div>
+                <form id="upload-form">
+                    <div class="publish-grid">
+                        <div class="form-group">
+                            <label for="up-title">Název artefaktu *</label>
+                            <input type="text" id="up-title" required minlength="3" maxlength="120" placeholder="např. Neonová kalkulačka obvodů">
+                        </div>
+                        <div class="form-group">
+                            <label for="up-author">Autor (volitelné, výchozí: Anonym)</label>
+                            <input type="text" id="up-author" maxlength="60" placeholder="Anonym">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="up-desc">Popis *</label>
+                        <textarea id="up-desc" required minlength="10" maxlength="1000" placeholder="Stručně popiš, co artefakt umí a jak se ovládá..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="up-tags">Tagy (volitelné, oddělené čárkou)</label>
+                        <input type="text" id="up-tags" maxlength="200" placeholder="canvas, simulace, hra, SVG">
+                    </div>
+                    <div class="form-group">
+                        <label>Soubory artefaktu (*.html / *.htm / *.css / *.js nebo celá složka, max. 4 MB) *</label>
+                        <div class="file-drop" id="file-drop-zone">
+                            <div style="font-size:2rem;margin-bottom:0.35rem;">🗂️</div>
+                            <div id="file-selected-lbl" style="color:#eef6ff;font-weight:700;">Přetáhni složku nebo *.html / *.css / *.js sem (max. 4 MB)</div>
+                            <div style="color:#8da0bd;font-size:0.86rem;margin-top:0.25rem;">Při nahrání složky se vstupní HTML, CSS a JS automaticky namapují a projdou bezpečnostní kontrolou.</div>
+                            <div class="drop-actions">
+                                <button type="button" class="viewer-btn pill-btn" id="pick-files-btn">📄 Vybrat soubory</button>
+                                <button type="button" class="viewer-btn pill-btn acid" id="pick-folder-btn">📁 Vybrat složku (auto-map)</button>
+                            </div>
+                        </div>
+                        <input type="file" id="up-file" accept=".html,.htm,.css,.js,text/html,text/css,text/javascript,application/javascript" multiple style="display:none;">
+                        <input type="file" id="up-folder" webkitdirectory directory multiple style="display:none;">
+                        <div class="bundle-map-box" id="bundle-map-box" hidden></div>
+                        <div class="audit-box" id="upload-audit-box"></div>
+                    </div>
+                    <div class="upload-msg" id="upload-msg"></div>
+                    <div class="upload-submit-row">
+                        <button type="button" class="viewer-btn pill-btn" id="upload-reset-btn">Vyčistit formulář</button>
+                        <button type="submit" class="btn-submit" id="upload-submit-btn">🚀 Publikovat do User Made</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sandboxed Artifact Viewer Modal -->
+    <div class="modal" id="viewer-modal" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+        <div class="viewer-box" id="viewer-box">
+            <div class="viewer-bar">
+                <div class="viewer-title-wrap">
+                    <span class="viewer-title" id="viewer-title">Artefakt</span>
+                    <span class="sandbox-pill" id="viewer-sandbox-pill">🔒 SANDBOX: allow-scripts (bez allow-same-origin)</span>
+                </div>
+                <div class="viewer-btns">
+                    <button type="button" class="viewer-btn" id="viewer-edit-btn" style="display:none;">✏️ Přepsat</button>
+                    <button type="button" class="viewer-btn" id="viewer-dl-btn">⬇ Stáhnout</button>
+                    <a id="viewer-open-ext" class="viewer-btn" href="#" target="_blank" rel="noopener noreferrer">↗ Otevřít samostatně</a>
+                    <button type="button" class="viewer-btn" id="viewer-fs-btn">⛶ Celá obrazovka</button>
+                    <button type="button" class="viewer-btn close" id="viewer-close-btn" aria-label="Zavřít">×</button>
+                </div>
+            </div>
+            <iframe id="artifact-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script src="js/argan-i18n.js?v=20261125u"></script>
+    <script src="js/argan-cookies.js?v=20261125u"></script>
+    <script src="js/argan-artifacts.js?v=20261226am2"></script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Subway Surfers: Argan Metro | arga(n)</title>
+  <script src="../../js/argan-ui-fx.js?v=20261127s2"></script>
+  <script src="../../js/argan-score-auth.js?v=20261127s2"></script>
+  <script src="../../js/argan-sdk.js?v=20261127s2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #1cb5ff;
+      --gold: #ffd426;
+      --green: #22d65e;
+      --pink: #ff2e82;
+      --cyan: #00f0ff;
+      --dark: rgba(11, 17, 36, 0.86);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
+      background: #0c1428;
+      color: #fff;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      touch-action: none;
+    }
+    /* Stumble red warning pulse */
+    #danger-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      box-shadow: inset 0 0 95px rgba(255, 30, 60, 0.92);
+      transition: opacity 0.2s ease;
+    }
+    #danger-vignette.active {
+      opacity: 1;
+      animation: dangerPulse 0.7s infinite alternate;
+    }
+    @keyframes dangerPulse {
+      from { box-shadow: inset 0 0 60px rgba(255, 30, 60, 0.55); }
+      to { box-shadow: inset 0 0 120px rgba(255, 30, 60, 0.95); }
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    .hud-right {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--dark);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.board-btn {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 140, 220, 0.85), rgba(14, 24, 54, 0.92));
+    }
+    .pill-btn.board-btn.riding {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.7);
+    }
+
+    .score-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dark);
+      border: 2px solid rgba(255, 212, 38, 0.7);
+      border-radius: 16px;
+      padding: 6px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+    .score-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fff;
+      text-shadow: 0 2px 0 #101b3b;
+    }
+    .mult-badge {
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffd426, #ff8800);
+      color: #1c1000;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 #994400;
+    }
+    .mult-badge.boosted {
+      background: linear-gradient(180deg, #00f5ff, #0088ff);
+      color: #031526;
+      box-shadow: 0 0 12px #00f5ff;
+    }
+    .currency-row {
+      display: flex;
+      gap: 8px;
+    }
+    .curr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--dark);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .curr-pill.coins { border-color: rgba(255, 212, 38, 0.7); color: #ffe76e; }
+    .curr-pill.keys { border-color: rgba(0, 240, 255, 0.65); color: #8ff7ff; }
+
+    /* Active powerup stack */
+    .powerup-stack {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      top: 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .pw-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 146px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(10, 16, 34, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pw-bar-bg {
+      flex: 1;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .pw-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    /* Headstart quick button */
+    #headstart-btn {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 22;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 2px solid #00f5ff;
+      background: linear-gradient(135deg, #0077ff, #00d4ff);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 22px rgba(0, 180, 255, 0.55);
+      cursor: pointer;
+      animation: bouncePop 0.9s infinite alternate;
+    }
+    #headstart-btn.hidden { display: none; }
+    @keyframes bouncePop {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    /* Toast banner */
+    #toast-banner {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 30;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff8a00, #ff2e82);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(16, 26, 58, 0.42), rgba(7, 11, 24, 0.78));
+      backdrop-filter: blur(4px);
+    }
+    .overlay.hidden { display: none; }
+    #title-overlay {
+      justify-content: space-between;
+      padding-top: max(68px, 10vh);
+      padding-bottom: max(22px, 5vh);
+      background: linear-gradient(180deg, rgba(12, 22, 48, 0.35) 0%, rgba(12, 22, 48, 0.08) 45%, rgba(8, 12, 28, 0.82) 100%);
+      backdrop-filter: none;
+    }
+
+    .logo-wrap {
+      text-align: center;
+      transform: rotate(-3deg);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+    .logo-main {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 6.2vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fff880 0%, #ffaa00 55%, #ff3b1f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.5px #190d00;
+    }
+    .logo-sub {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #0d1a38;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 3px;
+    }
+
+    .title-bottom {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-play {
+      width: 100%;
+      max-width: 340px;
+      padding: 15px 28px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #42f578 0%, #14b84a 100%);
+      color: #052610;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      box-shadow: 0 6px 0 #0a6e29, 0 12px 30px rgba(24, 224, 90, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn-play:active { transform: translateY(3px); box-shadow: 0 3px 0 #0a6e29; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-sec {
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(14, 22, 48, 0.9);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .btn-sec.shop { border-color: var(--gold); color: #ffe76e; }
+    .btn-sec.miss { border-color: var(--pink); color: #ff8dc0; }
+    .btn-sec.lead { border-color: var(--cyan); color: #8af5ff; }
+
+    .controls-hint {
+      font-size: 0.82rem;
+      color: #d6e4ff;
+      background: rgba(10, 16, 36, 0.78);
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Card Modals */
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #162247 0%, #0d142c 100%);
+      border: 2.5px solid var(--cyan);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #061426;
+      border-color: var(--cyan);
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+    }
+    .item-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-card.selected {
+      border-color: var(--green);
+      background: rgba(34, 214, 94, 0.14);
+    }
+    .item-name { font-weight: 700; font-size: 1rem; color: #fff; }
+    .item-desc { font-size: 0.8rem; color: #b8c7e0; line-height: 1.3; }
+    .item-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #1c1000;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .item-btn.equipped { background: var(--green); color: #052610; }
+    .item-btn.equip { background: var(--cyan); color: #061426; }
+    .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Missions */
+    .mission-row {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mission-row.done {
+      border-color: var(--green);
+      background: rgba(34, 214, 94, 0.14);
+    }
+    .m-top { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; }
+    .m-bar-bg { height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+    .m-bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); }
+
+    /* Save Me & Game Over */
+    .saveme-ring {
+      width: 100%;
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .saveme-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff2e82, #ffd426);
+      width: 100%;
+    }
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .stat-lbl { font-size: 0.74rem; color: #9db0d4; text-transform: uppercase; }
+    .stat-num { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .lb-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.85rem;
+    }
+    .lb-row { display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="danger-vignette"></div>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <a href="../../index.html" class="pill-btn" title="Zpět na portál">← Portál</a>
+      <button id="pause-btn" class="pill-btn" title="Pauza (P / ESC)">⏸</button>
+      <button id="sound-btn" class="pill-btn" title="Hudba a zvuky (M)">🔊</button>
+      <button id="board-hud-btn" class="pill-btn board-btn" title="Aktivovat Hoverboard (Space / Double-tap)">🛹 <span id="hud-boards">3</span></button>
+    </div>
+    <div class="hud-right">
+      <div class="score-card">
+        <span id="hud-score" class="score-val">000 000</span>
+        <span id="hud-mult" class="mult-badge">x1</span>
+      </div>
+      <div class="currency-row">
+        <span class="curr-pill coins">🪙 <span id="hud-coins">0</span></span>
+        <span class="curr-pill keys">🔑 <span id="hud-keys">0</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Powerups -->
+  <div id="powerup-stack" class="powerup-stack"></div>
+
+  <!-- Headstart Button -->
+  <button id="headstart-btn" class="hidden">🚀 HEADSTART (<span id="headstart-count">0</span>)</button>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner"></div>
+
+  <!-- Title / Home Overlay -->
+  <div id="title-overlay" class="overlay">
+    <div class="logo-wrap">
+      <div class="logo-main">SUBWAY SURFERS</div>
+      <div class="logo-sub">ARGAN METRO 3D</div>
+    </div>
+    <div class="title-bottom">
+      <button id="play-btn" class="btn-play">▶ HRÁT</button>
+      <div class="btn-row">
+        <button id="open-shop-btn" class="btn-sec shop">🛒 OBCHOD</button>
+        <button id="open-missions-btn" class="btn-sec miss">🎯 MISE</button>
+        <button id="open-lb-btn" class="btn-sec lead">🏆 REKORDY</button>
+      </div>
+      <div class="controls-hint">
+        <strong>←/→</strong> nebo <strong>A/D</strong> pruh · <strong>↑/W</strong> skok · <strong>↓/S</strong> kotoul / pád · <strong>Mezerník</strong> / 2× klik <strong>Hoverboard</strong> · Mobil: swipe
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card" style="max-width: 360px; text-align: center;">
+      <div class="modal-head">
+        <span class="modal-title">PAUZA</span>
+        <button id="resume-x" class="close-btn">✕</button>
+      </div>
+      <div id="pause-missions-mini"></div>
+      <button id="resume-btn" class="btn-play" style="max-width:none; font-size:1.1rem; padding:12px;">▶ POKRAČOVAT</button>
+      <button id="restart-btn" class="btn-sec">🔄 RESTART</button>
+      <button id="quit-title-btn" class="btn-sec">🏠 HLAVNÍ MENU</button>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shop-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">🛒 OBCHOD &amp; POSÁDKA</span>
+        <button id="close-shop-btn" class="close-btn">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="crew">Postavy</button>
+        <button class="tab-btn" data-tab="boards">Hoverboardy</button>
+        <button class="tab-btn" data-tab="upgrades">Vylepšení</button>
+      </div>
+      <div id="shop-content" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Missions Modal -->
+  <div id="missions-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" id="missions-title">🎯 MISE (SADA 1)</span>
+        <button id="close-missions-btn" class="close-btn">✕</button>
+      </div>
+      <div class="item-desc">Splň všechny 3 mise v sadě a získej trvalý <strong>+1× násobič skóre</strong> (až do ×30)!</div>
+      <div id="missions-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Save Me Modal -->
+  <div id="saveme-overlay" class="overlay hidden">
+    <div class="modal-card" style="max-width: 360px; text-align: center;">
+      <div class="modal-title" style="font-size:1.4rem;">🚨 CHYCEN / NÁRAZ!</div>
+      <div class="item-desc">Zachraň se klíči a odraz vlaky tlakovou vlnou!</div>
+      <div class="saveme-ring"><div id="saveme-fill" class="saveme-fill"></div></div>
+      <button id="saveme-btn" class="btn-play" style="max-width:none; font-size:1.05rem;">🔑 ZACHRÁNIT (<span id="saveme-cost">1</span>)</button>
+      <button id="saveme-skip-btn" class="btn-sec">Ukončit běh</button>
+    </div>
+  </div>
+
+  <!-- Game Over / Leaderboard Modal -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" id="go-title">KONEC BĚHU</span>
+        <button id="go-home-btn" class="close-btn">🏠</button>
+      </div>
+      <div id="mystery-box-banner" class="mission-row done" style="display:none; text-align:center;">
+        <div id="mystery-box-text" style="font-weight:700; color:#ffe76e;"></div>
+      </div>
+      <div id="go-stats" class="summary-stats">
+        <div class="stat-box"><div class="stat-lbl">Skóre</div><div id="go-score" class="stat-num">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Rekord</div><div id="go-best" class="stat-num" style="color:#ffd426;">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Mince v běhu</div><div id="go-coins" class="stat-num" style="color:#ffe76e;">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Vzdálenost</div><div id="go-dist" class="stat-num" style="color:#00f0ff;">0 m</div></div>
+      </div>
+      <div id="lb-box" class="lb-box">
+        <div style="text-align:center;color:#9db0d4;">Načítám žebříček...</div>
+      </div>
+      <div class="btn-row">
+        <button id="go-retry-btn" class="btn-play" style="flex:1; font-size:1.05rem; padding:12px;">▶ HRÁT ZNOVU</button>
+        <button id="go-shop-btn" class="btn-sec shop">🛒 OBCHOD</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../js/three.min.js?v=20261127s2"></script>
+  <script src="./textures.js?v=20261127s2"></script>
+  <script src="./models.js?v=20261127s2"></script>
+  <script src="./game.js?v=20261127s3"></script>
+  <script src="../../js/argan-i18n.js?v=20261127s2"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=VSArgan
+Comment=Custom VSCodium IDE synced with argan.fun (1 GiB uploads + AI CLI)
+Exec=/home/mates/Projekty/vsargan/scripts/launch-vsargan.sh %F
+Icon=/home/mates/Projekty/vsargan/branding/vsargan-logo.svg
+Terminal=false
+Type=Application
+Categories=Development;IDE;
+StartupWMClass=codium
+Keywords=argan;vscodium;ide;ai;

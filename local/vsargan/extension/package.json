@@ -1,0 +1,111 @@
+{
+  "name": "vsargan-sync",
+  "displayName": "VSArgan Sync & Neon Theme",
+  "description": "Custom VSCodium suite for argan.fun: Neon #000000 theme, live channel browser (dev/beta/stable/backend/sdk), 1 GiB resumable chunked uploads, and AI CLI bridge.",
+  "version": "1.0.0",
+  "publisher": "vsargan",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:vsargan.channelsView"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "VSArgan Neon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/vsargan-neon-color-theme.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vsargan-explorer",
+          "title": "VSArgan",
+          "icon": "media/vsargan-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "vsargan-explorer": [
+        {
+          "id": "vsargan.channelsView",
+          "name": "Argan Server Channels"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "vsargan.selectChannel", "title": "VSArgan: Select Active Channel (dev / beta / stable)", "icon": "$(layers)" },
+      { "command": "vsargan.setToken", "title": "VSArgan: Set Server Token (SecretStorage)", "icon": "$(key)" },
+      { "command": "vsargan.refreshTree", "title": "VSArgan: Refresh Server Tree", "icon": "$(refresh)" },
+      { "command": "vsargan.openRemoteFile", "title": "VSArgan: Open Remote File" },
+      { "command": "vsargan.pushActiveFile", "title": "VSArgan: Push Active File to Server", "icon": "$(cloud-upload)" },
+      { "command": "vsargan.uploadLargeFile", "title": "VSArgan: Upload Large File (up to 1 GiB)", "icon": "$(file-zip)" },
+      { "command": "vsargan.promoteActiveFile", "title": "VSArgan: Promote File Across Channels", "icon": "$(rocket)" },
+      { "command": "vsargan.deleteRemoteFile", "title": "VSArgan: Delete Remote File", "icon": "$(trash)" },
+      { "command": "vsargan.reloadBackend", "title": "VSArgan: Reload Backend", "icon": "$(sync)" },
+      { "command": "vsargan.syncWorkspace", "title": "VSArgan: Sync Local Workspace", "icon": "$(repo-sync)" },
+      { "command": "vsargan.openTerminalAI", "title": "VSArgan: Open AI CLI Terminal", "icon": "$(terminal)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "vsargan.selectChannel", "when": "view == vsargan.channelsView", "group": "navigation" },
+        { "command": "vsargan.refreshTree", "when": "view == vsargan.channelsView", "group": "navigation" },
+        { "command": "vsargan.uploadLargeFile", "when": "view == vsargan.channelsView", "group": "navigation" },
+        { "command": "vsargan.setToken", "when": "view == vsargan.channelsView", "group": "navigation" }
+      ],
+      "view/item/context": [
+        { "command": "vsargan.deleteRemoteFile", "when": "view == vsargan.channelsView && viewItem == remoteFile", "group": "inline" }
+      ]
+    },
+    "configuration": {
+      "title": "VSArgan",
+      "properties": {
+        "vsargan.syncUrl": {
+          "type": "string",
+          "default": "",
+          "description": "URL of vsargan_sync_server.py (enables 1 GiB chunked uploads and backend/sdk access), e.g. https://vs.argan.fun"
+        },
+        "vsargan.mcpUrl": {
+          "type": "string",
+          "default": "https://argan.fun/api/mcp",
+          "description": "Fallback Argan Remote MCP endpoint URL (used when syncUrl is empty)."
+        },
+        "vsargan.defaultChannel": {
+          "type": "string",
+          "enum": ["dev", "beta", "stable"],
+          "default": "dev",
+          "description": "Default target channel for pushes and uploads."
+        },
+        "vsargan.maxUploadBytes": {
+          "type": "number",
+          "default": 1073741824,
+          "description": "Maximum upload size in bytes (default: 1 GiB = 1073741824)."
+        },
+        "vsargan.chunkSizeMB": {
+          "type": "number",
+          "default": 8,
+          "description": "Chunk size in MiB for resumable uploads."
+        },
+        "vsargan.autoSyncOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically push remote-mapped files on save (never auto-pushes stable)."
+        },
+        "vsargan.confirmStablePush": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask for confirmation before modifying the stable channel."
+        }
+      }
+    }
+  }
+}

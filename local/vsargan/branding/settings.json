@@ -1,0 +1,21 @@
+{
+  "workbench.colorTheme": "VSArgan Neon",
+  "window.title": "VSArgan — ${activeEditorShort}${separator}${rootName}",
+  "editor.fontFamily": "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 14,
+  "editor.tabSize": 4,
+  "editor.formatOnSave": false,
+  "editor.minimap.enabled": true,
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1500,
+  "files.maxMemoryForLargeFilesMB": 1024,
+  "workbench.enableExperiments": false,
+  "telemetry.telemetryLevel": "off",
+  "terminal.integrated.fontFamily": "'JetBrains Mono', monospace",
+  "vsargan.defaultChannel": "dev",
+  "vsargan.maxUploadBytes": 1073741824,
+  "vsargan.chunkSizeMB": 8,
+  "vsargan.autoSyncOnSave": false,
+  "vsargan.confirmStablePush": true
+}

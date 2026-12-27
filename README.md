@@ -1,10 +1,10 @@
-# argan.fun Updates (2026-12)
+# argan.fun Updates
 
-Aktualizované soubory a patche z portálu **argan.fun** (vše nasazené a ověřené napříč `dev`, `beta` a `stable`).
+Bezpečně sdílitelné zdroje, patche a lokální projekty pro portál **argan.fun**.
 
-## Obsah
+## Struktura
 
-### Hry (GFX upgrade)
+### Hry (nasazené & ověřené v `dev`, `beta`, `stable`)
 - **`hry/minion-rush/` — Neon Rush** (`?v=20261226rt3`)
   - Procedurální 3D geometrie, PBR textury, Rayleigh+Mie obloha, GPU částice, WebGL2 RT-Hybrid odrazy + contact AO (auto pro Adreno 640+, Intel Arc, NVIDIA, AMD, Apple GPU), jemný motion blur a 3-way color grading (`CYBER`, `BLADE`, `OUTRUN`, `EMERALD`).
 - **`hry/neon-theft/` — Cyber Theft 3D** (`?v=20261226ct2`)
@@ -16,6 +16,13 @@ Aktualizované soubory a patche z portálu **argan.fun** (vše nasazené a ově�
 
 ### Artefakty & patche
 - **`artefakty/aura-gt/app.js`** — opravené načítání a osvětlení AURA GT 3D simulátoru.
-- **`patches/`** — nasazovací patche pro Three.js/síťový přístup u artefaktů, admin bypass, 10GB chunked upload a bezpečnou frontu admin akcí (bez passwordless sudo).
+- **`patches/`** — patche pro Three.js/síťový přístup u artefaktů, admin bypass, 10GB chunked upload, bezpečnou frontu admin akcí (bez passwordless sudo), a skripty `fix_argan.sh` / `update_argan.sh`.
 
-> Pozn.: Databáze (`argan.db`), Nginx konfigurace, tajné klíče ani herní buildy/asset packy nejsou součástí tohoto repozitáře.
+### Lokální projekty (`local/`)
+- **`local/argan-fun/`** — Electron/OpenBSD/Android zdroje (bez `argan.keystore`, `*.apk`, `android/out/` a `node_modules/`).
+- **`local/argan-portal-dev/`** — lokální vývojová kopie `index.html`.
+- **`local/argan-subway-surfers/`** — původní lokální baseline Subway Surfers (před GFX wrapperem).
+- **`local/argan-agy-plugin/`** — Gemini/AGY plugin (živý MCP token nahrazen placeholderem `<YOUR_ARGAN_MCP_TOKEN>` v `mcp_config.example.json` a `gemini-extension.json`).
+- **`local/vsargan/`** — VSArgan CLI, rozšíření, branding, testy a serverové šablony (bez `__pycache__/`, `.env` a tajných klíčů).
+
+> Pozn.: Databáze (`argan.db`), `argan.keystore`, živé tokeny, `.env`, build artefakty (`*.apk`, `*.dex`, `*.zip`), `node_modules/` a Nginx konfigurace záměrně nejsou součástí repozitáře.

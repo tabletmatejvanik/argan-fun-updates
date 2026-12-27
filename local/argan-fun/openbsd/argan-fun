@@ -1,0 +1,14 @@
+#!/bin/sh
+# arga(n) launcher for OpenBSD (Electron has no OpenBSD build).
+# Needs: pkg_add chromium   (falls back to ungoogled-chromium / iridium / firefox)
+URL=https://argan.fun/
+PROFILE="${XDG_CONFIG_HOME:-$HOME/.config}/argan-fun"
+mkdir -p "$PROFILE"
+for b in chrome chromium iridium ungoogled-chromium; do
+  if command -v $b >/dev/null 2>&1; then
+    exec $b --app="$URL" --user-data-dir="$PROFILE" --class=argan-fun "$@"
+  fi
+done
+command -v firefox >/dev/null 2>&1 && exec firefox --new-window "$URL"
+echo "Install a browser first: doas pkg_add chromium" >&2
+exit 1

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <script src="js/argan-ui-fx.js?v=20261224fx"></script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arga(n) | Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --cyan: #00f0ff;
+            --purple: #9d4edd;
+            --pink: #ff007f;
+            --glass-bg: #000000;
+            --glass-border: rgba(0, 240, 255, 0.25);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-color);
+            color: #fff;
+            display: flex;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: rgba(20, 20, 35, 0.85);
+            border-right: 1px solid rgba(0, 240, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            z-index: 10;
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            overflow-y: auto;
+        }
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--cyan);
+            text-align: center;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 10px var(--cyan);
+            letter-spacing: 2px;
+        }
+        .nav-links { display: flex; flex-direction: column; gap: 1rem; padding: 0 1.5rem; flex: 1; }
+        .nav-links a {
+            text-decoration: none; color: #ccc; font-size: 1.2rem; font-weight: 500;
+            padding: 0.8rem 1rem; border-radius: 8px; transition: all 0.3s ease; border: 1px solid transparent;
+        }
+        .nav-links a:hover {
+            color: #fff; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+        .nav-links a.active {
+            color: var(--cyan); background: rgba(0, 240, 255, 0.15);
+            border-left: 4px solid var(--cyan); border-radius: 0 8px 8px 0;
+        }
+        .main-content { flex: 1; padding: 2.5rem; overflow-y: auto; }
+        .header-title {
+            font-family: 'Orbitron', sans-serif; font-size: 2.3rem;
+            border-bottom: 2px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 2rem; max-width: 650px;
+        }
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 1.15rem;
+        }
+
+        .sidebar-top { display: flex; align-items: center; justify-content: center; padding: 0 1rem; margin-bottom: 1.5rem; }
+        .sidebar-user {
+            margin: 1rem 1.5rem 0;
+            padding: 0.9rem 1rem;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .sidebar-user .user-name { font-family: 'Orbitron', sans-serif; color: #fff; font-weight: bold; font-size: 1rem; }
+        .sidebar-user .user-tier {
+            display: inline-block; margin-top: 0.25rem; font-size: 0.72rem;
+            padding: 0.15rem 0.5rem; border-radius: 4px;
+            background: rgba(157, 78, 221, 0.3); border: 1px solid var(--purple); color: #e2a0ff;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; min-height: 100dvh; height: auto; }
+            .sidebar {
+                width: 100%; height: auto; padding: 0.7rem 0.9rem 0.5rem;
+                border-right: none; border-bottom: 1px solid var(--glass-border);
+                flex-direction: column; gap: 0.5rem; flex-shrink: 0;
+            }
+            .sidebar-top { justify-content: space-between; padding: 0; margin-bottom: 0; }
+            .logo { font-size: 1.45rem; margin-bottom: 0; text-align: left; }
+            .sidebar-user { margin: 0; padding: 0.3rem 0.7rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+            .sidebar-user .user-tier { margin-top: 0; font-size: 0.68rem; padding: 0.1rem 0.45rem; }
+            .nav-links {
+                flex-direction: row; overflow-x: auto; padding: 0.2rem 0 0; gap: 0.4rem; scrollbar-width: none;
+            }
+            .nav-links::-webkit-scrollbar { display: none; }
+            .nav-links a { font-size: 0.95rem; padding: 0.45rem 0.75rem; white-space: nowrap; border-radius: 6px; }
+            .nav-links a.active { border-left: none; border-bottom: 2px solid var(--cyan); border-radius: 6px; }
+            .main-content { padding: 1.2rem 1rem 2rem; }
+            .header-title { font-size: 1.6rem; }
+            .card { padding: 1.3rem; }
+        }
+    </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7186841736366696" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-top">
+            <a href="index.html" class="logo">arga(n)</a>
+            <div class="sidebar-user" id="sidebar-user-mobile-slot" onclick="window.location.href='account.html'" style="display:none;"></div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="artifacts.html">💎 Artefakty</a>
+            <a href="scroll.html">Scroll Games</a>
+            <a href="edu.html">Edu</a>
+            <a href="social.html">📱 Social</a>
+            <a href="forum.html">💬 Fórum</a>
+            <a href="highscores.html">Highscores</a>
+            <a href="tools.html">🛠️ Zábavné nástroje</a>
+            <a href="gitgan.html">🐙 GitGan</a>
+            <a href="account.html">Account</a>
+            <a href="settings.html" class="active">Settings</a>
+            <a href="profile.html">My Profile</a>
+            <a href="contact.html">📞 Kontakt</a>
+            <a href="admin.html" id="nav-admin-link" style="display:none;color:#ffbe0b;">🔐 Admin Kódy</a>
+        </div>
+        <div class="sidebar-user" id="sidebar-user-box" onclick="window.location.href='account.html'">
+            <div style="color:#888;" id="sb-status-label">Nepřihlášen</div>
+            <div class="user-name" id="sb-username">Přihlásit se ➔</div>
+            <span class="user-tier" id="sb-tier">FREE</span>
+        </div>
+    </nav>
+    <main class="main-content">
+        <h1 class="header-title">System Settings</h1>
+        <div class="card">
+            <div class="setting-row" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div>🚀 Verze portálu (Režim)</div>
+                    <div style="font-size:0.82rem;color:#94a3b8;">Výchozí argan.fun je vždy Stable · společná databáze účtů a skóre</div>
+                </div>
+                <div data-no-i18n="true" style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="sidebar-lang-btn channel-mode-btn" data-ch="stable" onclick="switchReleaseChannel('stable')">🏆 Stable</button>
+                    <button type="button" class="sidebar-lang-btn channel-mode-btn" data-ch="beta" onclick="switchReleaseChannel('beta')">🧪 Beta</button>
+                    <button type="button" class="sidebar-lang-btn channel-mode-btn" data-ch="dev" onclick="switchReleaseChannel('dev')">🛠️ Dev</button>
+                </div>
+            </div>
+            <div class="setting-row" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                    <div>🫧 True Black + True Glass &amp; Mercury režim</div>
+                    <div style="font-size:0.82rem;color:#94a3b8;">Čistě černé pozadí (#000000), matné skleněné UI, rtuťové vypínače a jemný zelený accent (bez neonů)</div>
+                </div>
+                <input type="checkbox" id="mercury-gall-toggle" onchange="toggleMercuryGallTheme(this.checked)">
+            </div>
+            <div class="setting-row">
+                <span>🌐 Jazyk portálu a her</span>
+                <div data-no-i18n="true" style="display:flex;gap:6px;">
+                    <button type="button" id="settings-lang-cs" class="sidebar-lang-btn" data-lang="cs" onclick="window.ArganI18n && window.ArganI18n.setLang('cs')" style="padding:0.4rem 0.9rem;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;">🇨🇿 Čeština</button>
+                    <button type="button" id="settings-lang-en" class="sidebar-lang-btn" data-lang="en" onclick="window.ArganI18n && window.ArganI18n.setLang('en')" style="padding:0.4rem 0.9rem;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;">🇬🇧 English</button>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span>Cyberpunk Neon Efekt</span>
+                <input type="checkbox" checked>
+            </div>
+            <div class="setting-row">
+                <span>Zvuky rozhraní</span>
+                <input type="checkbox" checked>
+            </div>
+            <div class="setting-row">
+                <span>Správa předplatného a plateb</span>
+                <a href="account.html#subscriptions" style="color:var(--cyan);font-weight:bold;">Otevřít ➔</a>
+            </div>
+            <div class="setting-row" style="border-bottom:none;">
+                <span>Cookies pro argana (<span id="cookie-status-lbl" style="color:var(--cyan);">Nezvoleno</span>)</span>
+                <button type="button" onclick="window.showArganCookieBanner && window.showArganCookieBanner()"
+                    style="background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0.4rem 0.9rem;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:0.8rem;cursor:pointer;">
+                    🍪 Změnit volbu
+                </button>
+            </div>
+        </div>
+        <div class="card" style="max-width:920px;margin-top:1.5rem;">
+            <div id="settings-theme-studio" data-argan-theme-studio="1"></div>
+        </div>
+    </main>
+    <script src="js/argan-pill-theme.js?v=20261225pill1"></script>
+    <script src="js/argan-i18n.js?v=20261126dev7"></script>
+    <script src="js/argan-cookies.js?v=20261125u"></script>
+    <script>
+        function refreshCookieLabel() {
+            const el = document.getElementById('cookie-status-lbl');
+            if (!el || !window.getArganCookieConsent) return;
+            const c = window.getArganCookieConsent();
+            el.textContent = c === 'accepted' ? 'Dal jsi mu cookiesku 🍪' : (c === 'rejected' ? 'Odmítnuto 🚫' : 'Nezvoleno');
+            el.style.color = c === 'accepted' ? '#00ff88' : (c === 'rejected' ? '#ff007f' : '#00f0ff');
+        }
+        function getActiveChannelFromUrl() {
+            const m = (window.location.pathname || '').match(/^\/(beta|dev)(?=\/|$)/i);
+            return m ? m[1].toLowerCase() : 'stable';
+        }
+        function refreshChannelButtons() {
+            const cur = getActiveChannelFromUrl();
+            document.querySelectorAll('.channel-mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.ch === cur);
+            });
+        }
+        function switchReleaseChannel(ch) {
+            try { localStorage.setItem('argan_release_channel', ch); } catch (_) {}
+            if (ch === 'beta') {
+                window.location.href = '/beta/index.html';
+            } else if (ch === 'dev') {
+                window.location.href = '/dev/index.html';
+            } else {
+                window.location.href = '/index.html';
+            }
+        }
+        function refreshMercuryGallToggle() {
+            const el = document.getElementById('mercury-gall-toggle');
+            if (el && window.ArganTheme) {
+                el.checked = Boolean(window.ArganTheme.isMercuryGall());
+            }
+        }
+        function toggleMercuryGallTheme(on) {
+            if (window.ArganTheme) window.ArganTheme.setMercuryGall(Boolean(on));
+        }
+        window.addEventListener('arganThemeChanged', refreshMercuryGallToggle);
+        window.addEventListener('arganCookieConsentChanged', refreshCookieLabel);
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshCookieLabel();
+            refreshChannelButtons();
+            refreshMercuryGallToggle();
+        });
+    </script>
+</body>
+</html>

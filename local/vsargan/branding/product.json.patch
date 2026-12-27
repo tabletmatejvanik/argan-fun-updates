@@ -1,0 +1,11 @@
+{
+  "nameShort": "VSArgan",
+  "nameLong": "VSArgan — Argan.fun Cloud IDE",
+  "applicationName": "vsargan",
+  "dataFolderName": ".vsargan",
+  "serverDataFolderName": ".vsargan-server",
+  "win32MutexName": "vsargan",
+  "licenseName": "MIT",
+  "reportIssueUrl": "https://argan.fun/contact.html",
+  "urlProtocol": "vsargan"
+}

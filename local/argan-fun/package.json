@@ -1,0 +1,34 @@
+{
+  "name": "argan-fun",
+  "version": "1.0.0",
+  "description": "Desktop app for argan.fun",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage"
+  },
+  "author": "mates",
+  "license": "MIT",
+  "build": {
+    "appId": "fun.argan.app",
+    "productName": "arga(n)",
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game"
+    }
+  },
+  "devDependencies": {
+    "electron": "^41.7.1",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@41.7.1": true
+  }
+}

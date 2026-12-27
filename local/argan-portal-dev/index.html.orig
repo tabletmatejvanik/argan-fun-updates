@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <script src="js/argan-ui-fx.js?v=20261126dev7"></script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash);</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arga(n) | Free Cyber Games</title>
+    <meta name="description" content="Play free online cyber arcade games, 3D open-world action (Cyber Theft 3D), TSA & police inspector simulators, puzzle games, and fun web tools directly in your browser on argan.fun.">
+    <meta name="keywords" content="arga(n), argan.fun, free browser games, cyber games, Cyber Theft 3D, online arcade, HTML5 games, fun tools, Czech games">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://argan.fun/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="arga(n)">
+    <meta property="og:title" content="arga(n) | Free Cyber Games & Web Arcade">
+    <meta property="og:description" content="Play 17+ free HTML5 & 3D WebGL cyber games, compete on global leaderboards, and explore Fun Tools directly in your browser.">
+    <meta property="og:url" content="https://argan.fun/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="arga(n) | Free Cyber Games">
+    <meta name="twitter:description" content="Play free 3D & arcade browser games on argan.fun — no downloads required.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "arga(n) - Free Cyber Games",
+      "alternateName": "argan.fun",
+      "url": "https://argan.fun/",
+      "description": "Free cyber-themed browser games portal, 3D WebGL arcade, leaderboards, community forum, and fun web tools.",
+      "inLanguage": ["cs", "en"]
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --cyan: #00f0ff;
+            --purple: #9d4edd;
+            --pink: #ff007f;
+            --glass-bg: #000000;
+            --glass-border: rgba(0, 240, 255, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        html, body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-color);
+            color: #fff;
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.15), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        body {
+            display: flex;
+            flex-direction: row;
+            min-height: 100dvh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: clamp(205px, 17vw, 255px);
+            flex-shrink: 0;
+            background: rgba(15, 15, 28, 0.85);
+            border-right: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            padding: clamp(1rem, 2.2vh, 1.8rem) 0;
+            z-index: 20;
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            overflow-y: auto;
+        }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1.2rem;
+            margin-bottom: clamp(1rem, 2.5vh, 2.2rem);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 2.2vw, 2rem);
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 10px var(--cyan);
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            padding: 0 1.2rem;
+            flex: 1;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #ccc;
+            font-size: 1.15rem;
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            display: block;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .nav-links a.active {
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.15);
+            border-left: 4px solid var(--cyan);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .sidebar-user {
+            margin: 1rem 1.2rem 0;
+            padding: 0.9rem 1rem;
+            background: rgba(0, 240, 255, 0.07);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            flex-shrink: 0;
+        }
+        .sidebar-user:hover {
+            border-color: var(--cyan);
+        }
+        .sidebar-user .user-name {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-weight: 700;
+        }
+        .sidebar-user .user-tier {
+            display: inline-block;
+            margin-top: 0.25rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(255, 0, 127, 0.2);
+            border: 1px solid var(--pink);
+            color: var(--pink);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: clamp(1rem, 2.5vw, 2.2rem) clamp(1rem, 2.5vw, 2.2rem) 3.5rem;
+            width: 100%;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--glass-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.35rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+            color: #fff;
+        }
+
+        .catalog-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .cat-pills {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+        .cat-pill {
+            padding: 0.48rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: #cbd5e1;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.72rem, 1vw, 0.82rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cat-pill:hover {
+            border-color: var(--cyan);
+            color: #fff;
+        }
+        .cat-pill.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+        }
+        .catalog-search-sort {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .catalog-input, .catalog-select {
+            padding: 0.52rem 0.85rem;
+            border-radius: 9px;
+            border: 1px solid var(--glass-border);
+            background: rgba(10, 12, 26, 0.88);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.98rem;
+            outline: none;
+        }
+        .catalog-input:focus, .catalog-select:focus { border-color: var(--cyan); }
+        .game-cat-pill {
+            display: inline-block;
+            align-self: flex-start;
+            margin-bottom: 0.4rem;
+            padding: 0.16rem 0.6rem;
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            color: var(--cyan);
+        }
+        .rate-stars-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+        .rate-star-btn {
+            background: transparent;
+            border: none;
+            padding: 0 1px;
+            font-size: 1rem;
+            line-height: 1;
+            color: #475569;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .rate-star-btn.filled { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+        .rate-star-btn:hover { transform: scale(1.25); color: #fde047; }
+
+        .sub-promo-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(157, 78, 221, 0.16);
+            border: 1px solid var(--purple);
+            padding: 0.55rem 1.15rem;
+            border-radius: 999px;
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.98rem;
+            transition: all 0.25s;
+        }
+        .sub-promo-pill:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 18px rgba(255, 0, 127, 0.35);
+            transform: translateY(-2px);
+        }
+        .sub-promo-pill span {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+        .rate-stars-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+        .rate-star-btn {
+            background: transparent;
+            border: none;
+            padding: 0 1px;
+            font-size: 1rem;
+            line-height: 1;
+            color: #475569;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .rate-star-btn.filled { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+        .rate-star-btn:hover { transform: scale(1.25); color: #fde047; }
+
+        /* Game Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+            gap: clamp(1rem, 2vw, 1.8rem);
+        }
+
+        .game-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.4);
+            border-color: var(--purple);
+        }
+
+        .game-type-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(5, 5, 16, 0.85);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+        }
+        .rate-stars-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+        .rate-star-btn {
+            background: transparent;
+            border: none;
+            padding: 0 1px;
+            font-size: 1rem;
+            line-height: 1;
+            color: #475569;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .rate-star-btn.filled { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+        .rate-star-btn:hover { transform: scale(1.25); color: #fde047; }
+        .game-type-badge.premium {
+            border-color: var(--pink);
+            color: var(--pink);
+            background: rgba(20, 5, 25, 0.9);
+        }
+        .game-runtime-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(217, 119, 6, 0.88));
+            border: 1px solid rgba(251, 146, 60, 0.85);
+            color: #ffedd5;
+            box-shadow: 0 0 12px rgba(234, 88, 12, 0.35);
+            z-index: 2;
+        }
+        .game-runtime-badge.rt-python-pyodide {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(14, 165, 233, 0.88));
+            border-color: rgba(96, 165, 250, 0.9);
+            color: #eff6ff;
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.35);
+        }
+        .game-runtime-badge.rt-c-wasm {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.92), rgba(6, 182, 212, 0.88));
+            border-color: rgba(34, 211, 238, 0.9);
+            color: #ecfeff;
+            box-shadow: 0 0 12px rgba(8, 145, 178, 0.35);
+        }
+        .game-runtime-badge.rt-cpp-wasm {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.88));
+            border-color: rgba(167, 139, 250, 0.9);
+            color: #f5f3ff;
+            box-shadow: 0 0 12px rgba(79, 70, 229, 0.35);
+        }
+        .game-runtime-badge.rt-java-wasm {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(180, 83, 9, 0.9));
+            border-color: rgba(251, 191, 36, 0.9);
+            color: #fffbeb;
+            box-shadow: 0 0 12px rgba(217, 119, 6, 0.35);
+        }
+        .game-runtime-badge.rt-exe-wasm {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(3, 105, 161, 0.9));
+            border-color: rgba(56, 189, 248, 0.9);
+            color: #f0f9ff;
+            box-shadow: 0 0 12px rgba(2, 132, 199, 0.35);
+        }
+        .game-runtime-badge.rt-wasm {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.92), rgba(109, 40, 217, 0.9));
+            border-color: rgba(196, 181, 253, 0.9);
+            color: #f5f3ff;
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.38);
+        }
+        .game-card.locked-pro {
+            filter: grayscale(0.88);
+            opacity: 0.62;
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+        .game-card.locked-pro:hover {
+            filter: grayscale(0.65);
+            opacity: 0.8;
+            box-shadow: 0 10px 26px rgba(148, 163, 184, 0.18);
+        }
+        .game-card.locked-pro .play-btn {
+            background: linear-gradient(45deg, #475569, #64748b);
+            color: #e2e8f0;
+        }
+
+        .game-card img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .game-info {
+            padding: 1.4rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .game-meta {
+            font-size: 0.95rem;
+            color: #aaa;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, var(--purple), var(--pink));
+            color: #fff;
+            border: none;
+            padding: 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: opacity 0.25s, transform 0.2s;
+            text-transform: uppercase;
+        }
+
+        .play-btn:hover {
+            opacity: 0.92;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px var(--pink);
+        }
+
+        /* Game Modal (Iframe) */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            width: min(96vw, 1280px);
+            height: min(92dvh, 880px);
+            background: #000;
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+            transition: width 0.2s, height 0.2s;
+        }
+        .modal-content.fullscreen {
+            width: 100vw;
+            height: 100dvh;
+            border: none;
+            border-radius: 0;
+        }
+        .modal-fs-btn {
+            position: absolute;
+            top: 10px;
+            right: 58px;
+            height: 40px;
+            padding: 0 14px;
+            background: rgba(15, 20, 38, 0.9);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 101;
+            box-shadow: 0 0 15px var(--pink);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+
+        #loading-msg {
+            color: var(--cyan);
+            font-size: 1.2rem;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* =========================================================
+           RESPONZIVNÍ ROZLOŽENÍ PRO RŮZNÉ VELIKOSTI OBRAZOVEK
+           ========================================================= */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: sticky;
+                top: 0;
+                padding: 0.75rem 1rem;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+                gap: 0.6rem;
+            }
+            .sidebar-top {
+                justify-content: space-between;
+                padding: 0;
+                margin-bottom: 0;
+            }
+            .logo {
+                font-size: 1.5rem;
+            }
+            .sidebar-user {
+                margin: 0;
+                padding: 0.3rem 0.7rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.85rem;
+            }
+            .sidebar-user #sb-status-label { display: none; }
+            .sidebar-user .user-tier {
+                margin-top: 0;
+                font-size: 0.68rem;
+                padding: 0.1rem 0.45rem;
+            }
+            .nav-links {
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 0;
+                gap: 0.4rem;
+                scrollbar-width: none;
+            }
+            .nav-links::-webkit-scrollbar { display: none; }
+            .nav-links a {
+                font-size: 0.95rem;
+                padding: 0.45rem 0.8rem;
+                white-space: nowrap;
+                border-radius: 6px;
+            }
+            .nav-links a.active {
+                border-left: none;
+                border-bottom: 2px solid var(--cyan);
+                border-radius: 6px;
+            }
+            .main-content {
+                padding: 1.2rem 1rem 2.5rem;
+            }
+            .header-title {
+                font-size: 1.65rem;
+            }
+            .sub-promo-pill {
+                font-size: 0.85rem;
+                padding: 0.5rem 0.9rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .modal-content {
+                width: 100vw;
+                height: 100dvh;
+                border: none;
+                border-radius: 0;
+            }
+            .modal-fs-btn {
+                top: 8px;
+                right: 48px;
+                height: 32px;
+                padding: 0 10px;
+                font-size: 0.7rem;
+            }
+            .close-btn {
+                top: 8px;
+                right: 8px;
+                width: 32px;
+                height: 32px;
+                font-size: 1.2rem;
+            }
+            iframe {
+                border-radius: 0;
+            }
+        }
+    </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7186841736366696" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- Sidebar / Navigace -->
+    <nav class="sidebar">
+        <div class="sidebar-top">
+            <a href="index.html" class="logo">arga(n)</a>
+            <div class="sidebar-user" id="sidebar-user-mobile-slot" onclick="window.location.href='account.html'" style="display:none;"></div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="scroll.html">Scroll Games</a>
+            <a href="edu.html">Edu</a>
+            <a href="social.html">📱 Social</a>
+            <a href="forum.html">💬 Fórum</a>
+            <a href="highscores.html">Highscores</a>
+            <a href="tools.html">🛠️ Zábavné nástroje</a>
+            <a href="gitgan.html">🐙 GitGan</a>
+            <a href="account.html">Account</a>
+            <a href="settings.html">Settings</a>
+            <a href="profile.html">My Profile</a>
+            <a href="contact.html">📞 Kontakt</a>
+            <a href="admin.html" id="nav-admin-link" style="display:none;color:#ffbe0b;">🔐 Admin Kódy</a>
+        </div>
+        <div class="sidebar-user" id="sidebar-user-box" onclick="window.location.href='account.html'">
+            <div style="color:#888;" id="sb-status-label">Nepřihlášen</div>
+            <div class="user-name" id="sb-username">Přihlásit se ➔</div>
+            <span class="user-tier" id="sb-tier">FREE</span>
+        </div>
+    </nav>
+
+    <!-- Hlavní obsah -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1 class="header-title">Dostupné Hry</h1>
+            <a href="account.html#subscriptions" class="sub-promo-pill">
+                ⚡ <span>CYBER PASS / ULTRA</span> — Odemkni prémiové hry a EDU
+            </a>
+        </div>
+        <div class="catalog-toolbar" id="catalog-toolbar">
+            <div class="cat-pills" id="cat-pills">
+                <button type="button" class="cat-pill active" onclick="selectCategory('ALL', this)">🌐 Vše</button>
+            </div>
+            <div class="catalog-search-sort">
+                <input type="text" id="game-search" class="catalog-input" placeholder="🔍 Hledat hru..." oninput="applyGameFilters()">
+                <select id="game-sort" class="catalog-select" onchange="applyGameFilters()">
+                    <option value="default">Doporučené pořadí</option>
+                    <option value="rating">⭐ Nejvyšší hodnocení</option>
+                    <option value="az">🔤 Název A–Z</option>
+                </select>
+            </div>
+        </div>
+        <div id="loading-msg">Načítání modulů z databáze...</div>
+        <div class="grid" id="games-grid"></div>
+    </main>
+
+    <!-- Modální okno pro hraní hry -->
+    <div class="modal" id="game-modal">
+        <div class="modal-content" id="modal-content-box">
+            <button class="modal-fs-btn" id="modal-fs-btn" onclick="toggleModalFullscreen()">⛶ Celá obrazovka</button>
+            <button class="close-btn" onclick="closeGame()">×</button>
+            <iframe id="game-frame" src="" allow="fullscreen; pointer-lock; autoplay"></iframe>
+        </div>
+    </div>
+
+    <script src="js/argan-i18n.js?v=20261125u"></script>
+    <script src="js/argan-cookies.js?v=20261125u"></script>
+    <script>
+        const TIER_NAMES = {
+            free: 'FREE',
+            edu: 'EDU TARIF',
+            cyber_pass: 'CYBER PASS',
+            argan_vip: 'ARGAN VIP',
+            ultra: 'ULTRA TARIF'
+        };
+
+        function syncSidebarUserPosition() {}
+
+        window.addEventListener('resize', syncSidebarUserPosition);
+        window.addEventListener('arganLangChanged', () => { if (allGamesCatalog.length) { buildCategoryPills(); applyGameFilters(); } });
+        window.addEventListener('arganSessionRestored', updateSidebarUser);
+
+        let allGamesCatalog = [];
+        let selectedCategory = 'ALL';
+
+        const RUNTIME_META = {
+            'rust-wasm': { pill: '🦀 Rust', badge: '🦀 RUST · WASM', keywords: 'rust wasm webassembly' },
+            'python-pyodide': { pill: '🐍 Python', badge: '🐍 PYTHON · WASM', keywords: 'python pyodide wasm' },
+            'c-wasm': { pill: '⚙️ C', badge: '⚙️ C · WASM', keywords: 'c clang wasm emscripten' },
+            'cpp-wasm': { pill: '🔷 C++', badge: '🔷 C++ · WASM', keywords: 'cpp c++ wasm emscripten' },
+            'java-wasm': { pill: '☕ Java', badge: '☕ JAVA · WASM', keywords: 'java jvm cheerpj teavm wasm' },
+            'exe-wasm': { pill: '🪟 .EXE', badge: '🪟 EXE · WASM', keywords: 'exe dos dosbox windows wasm' },
+            'wasm': { pill: '⚡ WASM', badge: '⚡ WASM', keywords: 'wasm webassembly wasi zig assemblyscript' }
+        };
+
+        function inferGameCategory(game) {
+            if (game.category) return game.category;
+            const t = String(game.theme || '').toLowerCase();
+            if (t.includes('racing')) return 'Závodní';
+            if (t.includes('rhythm')) return 'Rytmická';
+            if (t.includes('platform')) return 'Skákačka';
+            if (t.includes('sim')) return 'Simulace';
+            return 'Arkáda';
+        }
+
+        function buildCategoryPills() {
+            const box = document.getElementById('cat-pills');
+            if (!box) return;
+            const counts = {};
+            allGamesCatalog.forEach(g => {
+                const c = inferGameCategory(g);
+                counts[c] = (counts[c] || 0) + 1;
+            });
+            const icons = { 'Arkáda': '🕹️', 'Závodní': '🏎️', 'Rytmická': '🎵', 'Skákačka': '🦘', 'Simulace': '🛂', 'Střílečka': '🔫' };
+            const tr = (s) => (window.ArganI18n ? window.ArganI18n.t(s) : s);
+            const rtCounts = {};
+            allGamesCatalog.forEach(g => {
+                const rt = String(g.runtime || '').toLowerCase();
+                if (RUNTIME_META[rt]) rtCounts[rt] = (rtCounts[rt] || 0) + 1;
+            });
+            let html = `<button type="button" class="cat-pill ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL', this)">${tr(`🌐 Vše (${allGamesCatalog.length})`)}</button>`;
+            Object.keys(RUNTIME_META).forEach(rt => {
+                if (rtCounts[rt]) {
+                    const key = `__RT__:${rt}`;
+                    html += `<button type="button" class="cat-pill ${selectedCategory === key ? 'active' : ''}" onclick="selectCategory('${key}', this)">${RUNTIME_META[rt].pill} (${rtCounts[rt]})</button>`;
+                }
+            });
+            Object.keys(counts).sort().forEach(cat => {
+                const icon = icons[cat] || '🎮';
+                const catTr = tr(cat);
+                html += `<button type="button" class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, '')}', this)">${icon} ${catTr} (${counts[cat]})</button>`;
+            });
+            box.innerHTML = html;
+        }
+
+        function selectCategory(cat, btnEl) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            applyGameFilters();
+        }
+
+        function applyGameFilters() {
+            const grid = document.getElementById('games-grid');
+            const query = (document.getElementById('game-search')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('game-sort')?.value || 'default';
+
+            let list = allGamesCatalog.filter(g => {
+                const cat = inferGameCategory(g);
+                const rt = String(g.runtime || '').toLowerCase();
+                if (selectedCategory.startsWith('__RT__:')) {
+                    if (rt !== selectedCategory.slice(7)) return false;
+                } else if (selectedCategory !== 'ALL' && cat !== selectedCategory) {
+                    return false;
+                }
+                if (query) {
+                    const rtKw = RUNTIME_META[rt] ? RUNTIME_META[rt].keywords : '';
+                    const hay = `${g.name} ${g.theme} ${cat} ${rt} ${rtKw} ${g.description || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (sortBy === 'rating') {
+                list = [...list].sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0));
+            } else if (sortBy === 'az') {
+                list = [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'cs'));
+            }
+
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = '<p style="color: var(--pink);">Žádná hra neodpovídá zvolené kategorii nebo hledání.</p>';
+                return;
+            }
+            list.forEach(g => renderGameCard(g, g.folder));
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateSidebarUser();
+            syncSidebarUserPosition();
+
+            const grid = document.getElementById('games-grid');
+            const loadingMsg = document.getElementById('loading-msg');
+
+            try {
+                const apiRes = await fetch('/api/games?channel=dev');
+                if (apiRes.ok) {
+                    const games = await apiRes.json();
+                    loadingMsg.style.display = 'none';
+                    allGamesCatalog = Array.isArray(games) ? games : [];
+                    buildCategoryPills();
+                    applyGameFilters();
+                    return;
+                }
+            } catch (e) {
+                console.warn('Fallback na seznam.json:', e);
+            }
+
+            try {
+                const listResponse = await fetch('hry/seznam.json');
+                if (!listResponse.ok) throw new Error('Soubor seznam.json nebyl nalezen.');
+                const folders = await listResponse.json();
+                loadingMsg.style.display = 'none';
+
+                for (const folder of folders) {
+                    try {
+                        const infoResponse = await fetch(`hry/${folder}/info.json`);
+                        if (infoResponse.ok) {
+                            const game = await infoResponse.json();
+                            game.folder = folder;
+                            allGamesCatalog.push(game);
+                        }
+                    } catch (err) {
+                        console.error(`Chyba při načítání hry ${folder}:`, err);
+                    }
+                }
+                buildCategoryPills();
+                applyGameFilters();
+            } catch (error) {
+                loadingMsg.style.display = 'none';
+                grid.innerHTML = `<p style="color: var(--pink);">Chyba připojení k serveru nebo chybí soubor <b>hry/seznam.json</b>.</p>`;
+            }
+        });
+
+        function updateSidebarUser() {
+            const savedUser = JSON.parse(localStorage.getItem('argan_user') || 'null');
+            if (savedUser && savedUser.username) {
+                document.getElementById('sb-status-label').textContent = 'Přihlášen jako';
+                document.getElementById('sb-username').textContent = savedUser.username;
+                const tier = savedUser.subscription || 'free';
+                document.getElementById('sb-tier').textContent = TIER_NAMES[tier] || tier.toUpperCase();
+            } else {
+                document.getElementById('sb-status-label').textContent = 'Nepřihlášen';
+                document.getElementById('sb-username').textContent = 'Přihlásit se ➔';
+                document.getElementById('sb-tier').textContent = 'FREE';
+            }
+            syncSidebarUserPosition();
+        }
+
+        function hasTierAccess(minTier, type) {
+            const req = (minTier || (type && type.toLowerCase() === 'premium' ? 'edu' : 'free')).toLowerCase();
+            if (req === 'free') return true;
+            const savedUser = JSON.parse(localStorage.getItem('argan_user') || 'null');
+            if (!savedUser) return false;
+            if (savedUser.is_admin) return true;
+            const tier = (savedUser.subscription || 'free').toLowerCase();
+            const order = { free: 0, edu: 1, cyber_pass: 2, argan_vip: 3, ultra: 4 };
+            return (order[tier] || 0) >= (order[req] || 2);
+        }
+
+        function renderGameCard(game, folder) {
+            const grid = document.getElementById('games-grid');
+            const thumbPath = game.thumbnail ? game.thumbnail : `hry/${folder}/nahled.jpg`;
+            const minTier = (game.min_tier || '').toLowerCase();
+            const isPremium = (game.type && game.type.toLowerCase() === 'premium') || !!minTier;
+            const unlocked = hasTierAccess(minTier, game.type);
+            const badgeText = minTier === 'cyber_pass' ? (unlocked ? '⚡ PRO' : '🔒 PRO') : (isPremium ? '⚡ PREMIUM' : 'FREE');
+            const badgeClass = isPremium ? 'game-type-badge premium' : 'game-type-badge';
+            const btnLabel = !unlocked
+                ? (minTier === 'cyber_pass' ? '🔒 Vyžaduje tarif PRO' : '🔒 Hrát s předplatným')
+                : (isPremium ? '⚡ Hrát (PRO)' : 'Hrát zdarma');
+            const categoryLabel = inferGameCategory(game);
+            const hasRating = game.rating_count > 0 && game.rating !== null && game.rating !== undefined;
+            const ratingText = hasRating
+                ? `Hodnocení: ⭐ ${Number(game.rating).toFixed(1)} (${game.rating_count}×)`
+                : 'Hodnocení: Zatím nehodnoceno';
+            const myRating = parseInt(game.my_rating || 0, 10);
+            const safeFolder = String(folder).replace(/'/g, '');
+            const starsHtml = [1, 2, 3, 4, 5].map(n =>
+                `<button type="button" class="rate-star-btn ${n <= myRating ? 'filled' : ''}" onclick="rateGame('${safeFolder}', ${n})" title="Ohodnotit ${n}/5 ⭐">★</button>`
+            ).join('');
+
+            const tr = (s) => (window.ArganI18n ? window.ArganI18n.t(s) : s);
+            const nameTr = tr(game.name || '');
+            const catTr = tr(categoryLabel);
+            const themeTr = tr(game.theme || 'Cyber Arcade');
+            const descTr = tr(game.description || '');
+            const ratingTr = tr(ratingText);
+            const rateLblTr = tr('Ohodnoť:');
+            const authorTr = tr(`Autor: ${game.author}`);
+            const btnTr = tr(btnLabel);
+
+            const rtKey = String(game.runtime || '').toLowerCase();
+            const rtMeta = RUNTIME_META[rtKey];
+            const runtimeBadgeHtml = rtMeta ? `<span class="game-runtime-badge rt-${rtKey}">${rtMeta.badge}</span>` : '';
+
+            const card = document.createElement('div');
+            card.className = 'game-card' + (!unlocked ? ' locked-pro' : '');
+            card.dataset.folder = folder;
+            card.innerHTML = `
+                ${runtimeBadgeHtml}
+                <span class="${badgeClass}">${badgeText}</span>
+                <img src="${thumbPath}" alt="${nameTr}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'100\\' height=\\'100\\'><rect width=\\'100\\' height=\\'100\\' fill=\\'%23141423\\'/><text x=\\'50%\\' y=\\'50%\\' fill=\\'%2300f0ff\\' font-family=\\'Arial\\' font-size=\\'14\\' text-anchor=\\'middle\\' dy=\\'.3em\\'>Chybí náhled</text></svg>'">
+                <div class="game-info">
+                    <span class="game-cat-pill">🏷️ ${catTr}</span>
+                    <h3 class="game-title">${nameTr}</h3>
+                    <div class="game-meta">
+                        <p>${themeTr}</p>
+                        <p id="rating-line-${safeFolder}">${ratingTr}</p>
+                        <p style="margin-top: 2px;">${rateLblTr} <span class="rate-stars-wrap" id="rate-stars-${safeFolder}">${starsHtml}</span></p>
+                        <p style="margin-top: 5px; font-size: 0.85rem; color: #bbb;">${descTr}</p>
+                        <p style="margin-top: 5px; font-size: 0.8rem; color: #888;">${authorTr}</p>
+                    </div>
+                    <button class="play-btn" onclick="openGame('${folder}', '${game.type || 'free'}', '${minTier}')">${btnTr}</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        async function rateGame(folder, stars) {
+            try {
+                const res = await fetch(`/api/games/${encodeURIComponent(folder)}/rate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ rating: stars })
+                });
+                if (res.status === 401) {
+                    if (window.ArganScoreAuth && typeof window.ArganScoreAuth.openAuthModal === 'function') {
+                        window.ArganScoreAuth.openAuthModal(() => rateGame(folder, stars), { title: '⭐ PŘIHLÁŠENÍ PRO HODNOCENÍ HER' });
+                    } else {
+                        window.location.href = 'account.html';
+                    }
+                    return;
+                }
+                const data = await res.json();
+                if (!res.ok || !data.ok) return;
+
+                const g = allGamesCatalog.find(item => item.folder === folder);
+                if (g) {
+                    g.rating = data.rating;
+                    g.rating_count = data.rating_count;
+                    g.my_rating = data.my_rating;
+                }
+                const lineEl = document.getElementById(`rating-line-${folder}`);
+                if (lineEl) {
+                    const txt = data.rating_count > 0
+                        ? `Hodnocení: ⭐ ${Number(data.rating).toFixed(1)} (${data.rating_count}×)`
+                        : 'Hodnocení: Zatím nehodnoceno';
+                    lineEl.textContent = window.ArganI18n ? window.ArganI18n.t(txt) : txt;
+                }
+                const starsWrap = document.getElementById(`rate-stars-${folder}`);
+                if (starsWrap) {
+                    starsWrap.querySelectorAll('.rate-star-btn').forEach((btn, idx) => {
+                        btn.classList.toggle('filled', idx + 1 <= data.my_rating);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleModalFullscreen() {
+            const box = document.getElementById('modal-content-box');
+            const btn = document.getElementById('modal-fs-btn');
+            if (!box) return;
+            box.classList.toggle('fullscreen');
+            if (btn) btn.textContent = box.classList.contains('fullscreen') ? '🗗 Zmenšit okno' : '⛶ Celá obrazovka';
+        }
+
+        function openGame(folder, type, minTier) {
+            if (!hasTierAccess(minTier, type)) {
+                const msg = minTier === 'cyber_pass'
+                    ? 'Tato hra vyžaduje tarif PRO (Cyber Pass), ARGAN VIP nebo ULTRA. Chceš přejít na nastavení předplatného?'
+                    : 'Tato hra vyžaduje placené předplatné. Chceš přejít na nastavení předplatného?';
+                if (confirm(msg)) {
+                    window.location.href = 'account.html#subscriptions';
+                }
+                return;
+            }
+            if (document.activeElement) document.activeElement.blur();
+            const modal = document.getElementById('game-modal');
+            const iframe = document.getElementById('game-frame');
+            iframe.onload = () => {
+                iframe.focus();
+                if (iframe.contentWindow) iframe.contentWindow.focus();
+            };
+            iframe.src = `hry/${folder}/index.html?v=20261127dev4`;
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                iframe.focus();
+                if (iframe.contentWindow) iframe.contentWindow.focus();
+            }, 120);
+        }
+
+        function closeGame() {
+            const modal = document.getElementById('game-modal');
+            const iframe = document.getElementById('game-frame');
+            modal.style.display = 'none';
+            iframe.src = "";
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('game-modal');
+            const iframe = document.getElementById('game-frame');
+            if (modal.style.display === 'flex' && iframe && iframe.contentWindow) {
+                if (e.key === 'Escape') {
+                    if (document.pointerLockElement) return;
+                    closeGame();
+                    return;
+                }
+                iframe.focus();
+                iframe.contentWindow.focus();
+                iframe.contentWindow.dispatchEvent(new KeyboardEvent('keydown', {
+                    key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true
+                }));
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const modal = document.getElementById('game-modal');
+            const iframe = document.getElementById('game-frame');
+            if (modal.style.display === 'flex' && iframe && iframe.contentWindow) {
+                iframe.contentWindow.dispatchEvent(new KeyboardEvent('keyup', {
+                    key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true
+                }));
+            }
+        });
+    </script>
+    <script src="js/argan-ads.js?v=20261125u"></script>
+</body>
+</html>

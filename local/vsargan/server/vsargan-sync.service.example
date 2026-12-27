@@ -1,0 +1,17 @@
+# Copy manually to /etc/systemd/system/vsargan-sync.service on the server
+[Unit]
+Description=VSArgan Sync & 1 GiB Chunked Upload Daemon
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/vsargan
+ExecStart=/usr/bin/python3 /opt/vsargan/vsargan_sync_server.py --root /projekty/argan --host 127.0.0.1 --port 8787 --token-file /opt/vsargan/vsargan_sync.key --max-upload-bytes 1073741824 --cors-origin https://argan.fun
+Restart=on-failure
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+{
+  "folders": [
+    { "name": "VSArgan Mirror", "path": "../workspace" },
+    { "name": "VSArgan Suite", "path": ".." }
+  ],
+  "settings": {
+    "workbench.colorTheme": "VSArgan Neon",
+    "vsargan.defaultChannel": "dev",
+    "vsargan.maxUploadBytes": 1073741824,
+    "vsargan.chunkSizeMB": 8,
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.pyc": true
+    }
+  }
+}

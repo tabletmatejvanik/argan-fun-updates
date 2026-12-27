@@ -1,0 +1,22 @@
+FROM codercom/code-server:4.96.4
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip curl git && rm -rf /var/lib/apt/lists/*
+
+# Install VSArgan AI CLI globally inside the web VSCodium image
+COPY cli/vsargan_cli.py /opt/vsargan/cli/vsargan_cli.py
+COPY cli/vsargan /usr/local/bin/vsargan
+RUN chmod +x /opt/vsargan/cli/vsargan_cli.py /usr/local/bin/vsargan
+
+# Pre-install custom VSArgan Sync extension + Neon #000000 theme
+COPY extension/ /home/coder/.local/share/code-server/extensions/vsargan.vsargan-sync-1.0.0/
+COPY branding/settings.json /home/coder/.local/share/code-server/User/settings.json
+COPY branding/keybindings.json /home/coder/.local/share/code-server/User/keybindings.json
+COPY branding/vsargan-logo.svg /opt/vsargan/branding/vsargan-logo.svg
+COPY .vsarganignore /opt/vsargan/.vsarganignore
+RUN chown -R coder:coder /home/coder/.local/share/code-server /opt/vsargan
+
+USER coder
+ENV VSARGAN_MAX_UPLOAD_BYTES=1073741824
+EXPOSE 8080
+ENTRYPOINT ["/usr/bin/entrypoint.sh", "--bind-addr", "0.0.0.0:8080", "--app-name", "VSArgan", "/workspace"]

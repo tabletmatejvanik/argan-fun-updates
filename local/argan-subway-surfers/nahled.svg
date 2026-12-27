@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1cb5ff"/>
+      <stop offset="55%" stop-color="#6ee2ff"/>
+      <stop offset="100%" stop-color="#ffe08a"/>
+    </linearGradient>
+    <linearGradient id="track" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e596e"/>
+      <stop offset="100%" stop-color="#222836"/>
+    </linearGradient>
+    <linearGradient id="trainBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2994ff"/>
+      <stop offset="100%" stop-color="#0d4eb8"/>
+    </linearGradient>
+    <linearGradient id="trainRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff495c"/>
+      <stop offset="100%" stop-color="#b8142a"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff46b"/>
+      <stop offset="50%" stop-color="#ffaa00"/>
+      <stop offset="100%" stop-color="#ff4c00"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#sky)"/>
+  <!-- City skyline -->
+  <g fill="#2e4c7d" opacity="0.55">
+    <rect x="8" y="38" width="38" height="100"/><rect x="50" y="20" width="44" height="118"/>
+    <rect x="304" y="28" width="42" height="110"/><rect x="350" y="46" width="42" height="92"/>
+  </g>
+  <!-- Perspective tracks -->
+  <polygon points="150,110 250,110 400,240 0,240" fill="url(#track)"/>
+  <g stroke="#b8c4d9" stroke-width="3">
+    <line x1="170" y1="110" x2="68" y2="240"/>
+    <line x1="200" y1="110" x2="200" y2="240"/>
+    <line x1="230" y1="110" x2="332" y2="240"/>
+  </g>
+  <!-- Left & Right trains -->
+  <g>
+    <polygon points="72,62 152,62 146,184 52,184" fill="url(#trainBlue)" stroke="#10254a" stroke-width="3"/>
+    <rect x="80" y="76" width="60" height="34" rx="5" fill="#132238" stroke="#ffe600" stroke-width="2"/>
+    <circle cx="80" cy="148" r="7" fill="#fff7a8"/><circle cx="130" cy="148" r="7" fill="#fff7a8"/>
+    <rect x="74" y="122" width="64" height="14" rx="3" fill="#ffbe0b"/>
+  </g>
+  <g>
+    <polygon points="248,62 328,62 348,184 254,184" fill="url(#trainRed)" stroke="#4a0a14" stroke-width="3"/>
+    <rect x="260" y="76" width="60" height="34" rx="5" fill="#1d1118" stroke="#00f0ff" stroke-width="2"/>
+    <circle cx="272" cy="148" r="7" fill="#fff7a8"/><circle cx="322" cy="148" r="7" fill="#fff7a8"/>
+    <rect x="262" y="122" width="64" height="14" rx="3" fill="#00e5ff"/>
+  </g>
+  <!-- Golden coins arc -->
+  <g fill="#ffd426" stroke="#c97a00" stroke-width="2">
+    <circle cx="200" cy="126" r="9"/><circle cx="200" cy="150" r="10"/><circle cx="200" cy="176" r="11"/>
+    <circle cx="200" cy="126" r="4" fill="#fff6a3" stroke="none"/>
+    <circle cx="200" cy="150" r="4.5" fill="#fff6a3" stroke="none"/>
+    <circle cx="200" cy="176" r="5" fill="#fff6a3" stroke="none"/>
+  </g>
+  <!-- Surfer + Hoverboard -->
+  <g transform="translate(200,192)">
+    <ellipse cx="0" cy="22" rx="36" ry="8" fill="#00f0ff" stroke="#083b5c" stroke-width="3"/>
+    <ellipse cx="0" cy="22" rx="20" ry="3.5" fill="#ff0088"/>
+    <rect x="-12" y="-22" width="24" height="32" rx="6" fill="#00b4ff" stroke="#091b33" stroke-width="2.5"/>
+    <circle cx="0" cy="-34" r="11" fill="#ffcc99" stroke="#091b33" stroke-width="2.5"/>
+    <path d="M -12 -38 L 14 -38 L 8 -46 L -10 -44 Z" fill="#ff2a55"/>
+  </g>
+  <!-- Title Banner -->
+  <g transform="rotate(-3 200 44)">
+    <rect x="52" y="12" width="296" height="58" rx="14" fill="#101830" fill-opacity="0.88" stroke="#00f0ff" stroke-width="3"/>
+    <text x="200" y="42" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="24" fill="url(#titleGrad)">SUBWAY SURFERS</text>
+    <text x="200" y="61" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="#00f5ff">ARGAN METRO 3D</text>
+  </g>
+</svg>

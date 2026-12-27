@@ -1,0 +1,12 @@
+{
+  "name": "argan-dev",
+  "version": "1.0.0",
+  "description": "Argan Portal SDK & Remote Streamable HTTP MCP Plugin for Gemini CLI & Antigravity.",
+  "contextFileName": "rules/AGENTS.md",
+  "mcpServers": {
+    "argan-dev": {
+      "httpUrl": "https://argan.fun/api/mcp?token=<YOUR_ARGAN_MCP_TOKEN>",
+      "url": "https://argan.fun/api/mcp?token=<YOUR_ARGAN_MCP_TOKEN>"
+    }
+  }
+}

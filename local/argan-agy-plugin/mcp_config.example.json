@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "argan-dev": {
+      "url": "https://argan.fun/api/mcp?token=<YOUR_ARGAN_MCP_TOKEN>"
+    }
+  }
+}
